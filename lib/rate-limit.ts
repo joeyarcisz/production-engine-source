@@ -15,7 +15,6 @@ export const RATE_LIMITS = {
   screenshot: { action: "screenshot", windowMs: 60 * 60 * 1000, maxRequests: 10 },
   emailSend: { action: "email_send", windowMs: 15 * 60 * 1000, maxRequests: 20 },
   estimatePortalRespond: { action: "estimate_portal_respond", windowMs: 15 * 60 * 1000, maxRequests: 5 },
-  wickedThumbScopeReply: { action: "wicked_thumb_scope_reply", windowMs: 15 * 60 * 1000, maxRequests: 10 },
   bulkEmail: { action: "bulk_email", windowMs: 60 * 60 * 1000, maxRequests: 5 },
   aiEstimatePublic: { action: "ai_estimate_public", windowMs: 15 * 60 * 1000, maxRequests: 10 },
   scopeEstimateGuest: { action: "scope_estimate_guest", windowMs: 60 * 60 * 1000, maxRequests: 2 },

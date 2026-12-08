@@ -30,7 +30,7 @@ test("the written .env.local names only the compose database and fresh secrets",
 test("the compose database URL matches docker-compose.yml's port and credentials", () => {
   const compose = readFileSync("docker-compose.yml", "utf8");
   const url = new URL(COMPOSE_DATABASE_URL);
-  assert.match(compose, new RegExp(`"127\\.0\\.0\\.1:${url.port}:5432"`));
+  assert.match(compose, new RegExp(`"127\\.0\\.0\\.1:\\$\\{PE_DB_PORT:-${url.port}\\}:5432"`));
   assert.match(compose, new RegExp(`POSTGRES_USER: ${url.username}`));
   assert.match(compose, new RegExp(`POSTGRES_PASSWORD: ${url.password}`));
   assert.match(compose, new RegExp(`POSTGRES_DB: ${url.pathname.slice(1)}`));
@@ -45,4 +45,13 @@ test("a remote database is reported by variable and host, never by URL", () => {
   });
   assert.deepEqual(remote, ["POSTGRES_PRISMA_URL -> db.example.net", "DATABASE_URL -> (not a valid URL)"]);
   assert.ok(!remote.join("\n").includes("hunter2"));
+});
+
+test("both demo logins hand provisionUser the password they print", () => {
+  // provisionUser keeps an existing account's password when it generates one
+  // itself, so a printed password only works if the caller supplied it.
+  for (const file of ["scripts/setup-local.ts", "scripts/docker-start.ts"]) {
+    const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+    assert.match(source, /provisionUser\(\{\s*(?:\/\/[^\n]*\n\s*)*password: generatePassword\(\),/, file);
+  }
 });

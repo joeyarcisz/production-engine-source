@@ -46,7 +46,7 @@ const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
 const memoSeed = DEFAULT_DOCUMENT_TEMPLATES.find((t) => t.slug === "crew-deal-memo")!;
 const memo = memoSeed.fieldSchema as unknown as FieldSchema;
 // Exactly what the production document carried.
-const asCreated = { employingEntity: "Arches Media LLC", crewLegalName: "Rosa Delgado", role: "Gaffer" };
+const asCreated = { employingEntity: "Harbor Light Media LLC", crewLegalName: "Rosa Delgado", role: "Gaffer" };
 const filled = { ...asCreated, rate: "650", workDates: "2026-10-05|2026-10-06" };
 
 test("the blank producer terms are named, and only those", () => {

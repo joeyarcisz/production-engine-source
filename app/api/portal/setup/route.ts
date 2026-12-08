@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { setupClientAccount } from "@/lib/client-auth";
 import { logError } from "@/lib/logger";
 import { portalSetupSchema, formatZodError } from "@/lib/validations";
+import { secureCookies } from "@/lib/cookie-security";
 
 const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     // can clear the cookie with a single Set-Cookie header.
     response.cookies.set("pe_client_token", setup.sessionToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_MAX_AGE_SECONDS,

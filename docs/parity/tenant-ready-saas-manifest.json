@@ -683,7 +683,7 @@
           "donor:api-route:app/api/scope-engine/intake-documents/upload/prepare/route.ts",
           "donor:api-route:app/api/scope-engine/intake-documents/upload/route.ts",
           "donor:api-route:app/api/scope-engine/projects/[id]/seed-brief/route.ts",
-          "donor:api-route:app/api/wicked-thumb-ron-video-scope/reply/route.ts",
+          "donor:api-route:app/api/redacted-scope/reply/route.ts",
           "target:api-route:app/api/app/intake/[briefId]/correct/route.ts",
           "target:api-route:app/api/app/intake/[briefId]/regenerate/route.ts",
           "donor:prisma-model:prisma/schema.prisma#model Brief",
@@ -23062,12 +23062,12 @@
       "revisitCondition": "Revisit after the P1 transaction is production-proven and the exact dependency is implemented with tenant-safe focused proof."
     },
     {
-      "id": "donor:api-route:app/api/wicked-thumb-ron-video-scope/reply/route.ts",
+      "id": "donor:api-route:app/api/redacted-scope/reply/route.ts",
       "category": "api-route",
       "relation": "source-only",
       "status": "intentionally-excluded",
       "disposition": "excluded",
-      "sourcePath": "app/api/wicked-thumb-ron-video-scope/reply/route.ts",
+      "sourcePath": "app/api/redacted-scope/reply/route.ts",
       "sourceSymbol": null,
       "targetPath": null,
       "targetSymbol": null,
@@ -23085,7 +23085,7 @@
       },
       "proof": [
         "specs/tenant-ready-saas-clone/spec.md#non-goals",
-        "app/api/wicked-thumb-ron-video-scope/reply/route.ts"
+        "app/api/redacted-scope/reply/route.ts"
       ],
       "releaseLane": "excluded",
       "revisitCondition": "Revisit only after P1 production proof and an explicit product decision that identifies a tenant customer, economic path, and tenant-safe data/provider contract."

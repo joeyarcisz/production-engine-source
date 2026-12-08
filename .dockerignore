@@ -1,0 +1,15 @@
+# Kept out of the image's build context.
+.git
+node_modules
+.next
+.env*
+!.env.example
+data
+.claude
+specs
+docs
+tests
+playwright-report
+test-results
+coverage
+*.log

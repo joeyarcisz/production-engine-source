@@ -6,6 +6,7 @@ import { findActiveWorkspaces } from "@/lib/auth-login";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "@/lib/session-auth";
 import { issueSession, revokeSession } from "@/lib/session-registry";
 import { withTenant } from "@/lib/tenant-context";
+import { secureCookies } from "@/lib/cookie-security";
 
 const schema = z.object({ tenantId: z.string().min(1) });
 export async function POST(request: Request) {
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
     name: SESSION_COOKIE,
     value: token,
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookies(),
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_TTL_SECONDS,

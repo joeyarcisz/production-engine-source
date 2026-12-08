@@ -10,6 +10,7 @@ import {
 } from "@/lib/session-auth";
 import { issueSession } from "@/lib/session-registry";
 import { logError } from "@/lib/logger";
+import { secureCookies } from "@/lib/cookie-security";
 
 export const runtime = "nodejs";
 
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
       name: SESSION_COOKIE,
       value: sessionToken,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_TTL_SECONDS,

@@ -8,6 +8,7 @@ import {
 import { authenticateClient, createClientSession } from "@/lib/client-auth";
 import { logError } from "@/lib/logger";
 import { portalLoginSchema, formatZodError } from "@/lib/validations";
+import { secureCookies } from "@/lib/cookie-security";
 
 const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days
 
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
     // setup) plus portal/logout use path "/" so they stay consistent.
     response.cookies.set("pe_client_token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_MAX_AGE_SECONDS,

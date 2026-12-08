@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -304,6 +305,22 @@ const ENUM_EQUIVALENTS = new Map(
   ]),
 );
 
+// One donor route is named after a real client. The public copy of this
+// repository must never name a client, so the manifest records that route under
+// a neutral label. Each key is the SHA-256 of the route's first path segment,
+// which keeps the name itself out of this file too.
+const REDACTED_DONOR_API_SEGMENTS = new Map([
+  ["3076a2a8f8c688e0036218ed1354dc37af11b24e94d379b9ac30bb97ce63069a", "redacted-scope"],
+]);
+
+export function redactDonorApiPath(routePath) {
+  const [, segment, ...rest] = routePath.split("/").slice(1);
+  const label = REDACTED_DONOR_API_SEGMENTS.get(
+    createHash("sha256").update(segment ?? "").digest("hex"),
+  );
+  return label ? ["app", "api", label, ...rest].join("/") : routePath;
+}
+
 const EXCLUDED_API_PATTERNS = [
   /^admin\/local-file\//,
   /^admin\/page-agent\//,
@@ -320,7 +337,7 @@ const EXCLUDED_API_PATTERNS = [
   /^unsubscribe\//,
   /^visual\/public\//,
   /^webhooks\/cal\//,
-  /^wicked-thumb-ron-video-scope\//,
+  /^redacted-scope\//,
   /^workflows\/(discovery-drip|proof-of-life)\//,
 ];
 
@@ -929,9 +946,9 @@ export function buildTenantReadyParityManifest({
   const targetAdmin = targetTree.filter((routePath) =>
     /^app\/app\/(?:.+\/)?page\.tsx$/.test(routePath),
   );
-  const donorApi = donorTree.filter((routePath) =>
-    /^app\/api\/.+\/route\.(?:ts|tsx|js)$/.test(routePath),
-  );
+  const donorApi = donorTree
+    .filter((routePath) => /^app\/api\/.+\/route\.(?:ts|tsx|js)$/.test(routePath))
+    .map(redactDonorApiPath);
   const targetApi = targetTree.filter((routePath) =>
     /^app\/api\/.+\/route\.(?:ts|tsx|js)$/.test(routePath),
   );

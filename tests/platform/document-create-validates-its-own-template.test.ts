@@ -33,7 +33,7 @@ type RouteHandler = (request: Request) => Promise<Response>;
 type ParamHandler = (request: Request, ctx: { params: Promise<{ id: string }> }) => Promise<Response>;
 const root = process.cwd();
 
-const asCreated = { employingEntity: "Arches Media LLC", crewLegalName: "Rosa Delgado", role: "Gaffer" };
+const asCreated = { employingEntity: "Harbor Light Media LLC", crewLegalName: "Rosa Delgado", role: "Gaffer" };
 const filled = { ...asCreated, rate: "650", workDates: "2026-10-05|2026-10-06" };
 
 test("create and edit refuse a document with blank producer-owned fields", { timeout: 120_000 }, async (t) => {

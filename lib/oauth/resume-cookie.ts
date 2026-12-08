@@ -8,12 +8,14 @@
  * it; it is httpOnly and only ever names a request to our own
  * /oauth/authorize page. Thirty minutes leaves time to confirm the email.
  */
+import { secureCookies } from "@/lib/cookie-security";
+
 export const OAUTH_RESUME_COOKIE = "pe_oauth_resume";
 export const OAUTH_RESUME_MAX_AGE_SECONDS = 30 * 60;
 
 export const oauthResumeCookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: secureCookies(),
   sameSite: "lax" as const,
   path: "/",
   maxAge: OAUTH_RESUME_MAX_AGE_SECONDS,

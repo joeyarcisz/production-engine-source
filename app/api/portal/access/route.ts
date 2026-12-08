@@ -8,6 +8,7 @@ import {
 import { validateAccessCode, createCodeSession } from "@/lib/client-auth";
 import { logError } from "@/lib/logger";
 import { portalAccessSchema, formatZodError } from "@/lib/validations";
+import { secureCookies } from "@/lib/cookie-security";
 
 export async function POST(request: Request) {
   try {
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
     // setup) plus portal/logout use path "/" so they stay consistent.
     response.cookies.set("pe_client_token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: 24 * 60 * 60, // 24 hours for code sessions

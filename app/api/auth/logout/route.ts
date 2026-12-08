@@ -11,6 +11,7 @@ import { SESSION_COOKIE } from "@/lib/session-auth";
 import { getSession } from "@/lib/app-auth";
 import { revokeSession } from "@/lib/session-registry";
 import { withTenant } from "@/lib/tenant-context";
+import { secureCookies } from "@/lib/cookie-security";
 
 export async function POST() {
   const session = await getSession().catch(() => null);
@@ -26,7 +27,7 @@ export async function POST() {
     name: SESSION_COOKIE,
     value: "",
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookies(),
     sameSite: "lax",
     path: "/",
     maxAge: 0,

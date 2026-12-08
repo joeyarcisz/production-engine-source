@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { findMembershipTenantIds } from "@/lib/auth-login";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "@/lib/session-auth";
 import { issueSession } from "@/lib/session-registry";
+import { secureCookies } from "@/lib/cookie-security";
 
 export const NO_WORKSPACE = { error: "This account has no workspace yet. Contact your producer." };
 
@@ -38,7 +39,7 @@ export async function signedInResponse(
     name: SESSION_COOKIE,
     value: token,
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookies(),
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_TTL_SECONDS,

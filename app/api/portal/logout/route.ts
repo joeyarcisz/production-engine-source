@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { deleteClientSession } from "@/lib/client-auth";
 import { logError } from "@/lib/logger";
+import { secureCookies } from "@/lib/cookie-security";
 
 export async function POST() {
   try {
@@ -21,14 +22,14 @@ export async function POST() {
     // cookies are uniformly set at path "/" (matches /api/portal/* too).
     response.cookies.set("pe_client_token", "", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: 0,
     });
     response.cookies.set("pe_client_token", "", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/portal",
       maxAge: 0,

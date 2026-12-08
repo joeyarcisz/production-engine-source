@@ -47,7 +47,7 @@ function seatsFor(key: PlanTierKey): number {
   return PUBLIC_PLANS.find((plan) => plan.key === key)?.includedSeats ?? 1;
 }
 
-function generatePassword(): string {
+export function generatePassword(): string {
   // 20 chars from an unambiguous alphabet.
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
   const bytes = randomBytes(20);

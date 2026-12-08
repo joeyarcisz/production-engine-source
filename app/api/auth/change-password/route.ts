@@ -17,6 +17,7 @@ import {
 import { issueSession, revokeSession } from "@/lib/session-registry";
 import { withTenant } from "@/lib/tenant-context";
 import { logError } from "@/lib/logger";
+import { secureCookies } from "@/lib/cookie-security";
 
 /** Read the pe_session token straight off the request's Cookie header. */
 function sessionTokenFromRequest(request: Request): string | null {
@@ -100,7 +101,7 @@ export async function POST(request: Request) {
       name: SESSION_COOKIE,
       value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_TTL_SECONDS,

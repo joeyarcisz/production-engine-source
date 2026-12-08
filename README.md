@@ -32,9 +32,13 @@ This repository is the complete source of the hosted app at
 [production-engine.com](https://production-engine.com). Read it, run it on your
 machine in a few minutes, or host it yourself.
 
-Every screenshot below comes from a fresh local copy after `npm run setup`. The
-jobs, people and companies in them are the app's built-in examples, and none of
-them are real.
+<p align="center">
+  <img src="docs/images/demo.webp" alt="A 26-second walkthrough of the app: the bids pipeline, an estimate as the client sees it, a production book, a call sheet, a job's budget against actuals, money, and post deliveries with rights windows." width="100%">
+</p>
+
+The walkthrough and every screenshot below come from a fresh local copy of this
+repository. The jobs, people and companies in them are the app's built-in
+examples, and none of them are real.
 
 ## On a job
 
@@ -128,6 +132,33 @@ access; Claude can also start an estimate if you allow it when you connect. See
 
 ## Run it on your machine
 
+### With Docker
+
+Docker alone runs the whole app, with nothing else to install:
+
+```bash
+git clone https://github.com/joeyarcisz/production-engine-source.git
+cd production-engine-source
+docker compose up
+```
+
+The first build takes a few minutes. On its first start the app applies the
+migrations, creates a **Demo Studio** workspace with four example jobs (one in
+pre-production, one shooting, one in wrap and one closed) and prints the owner
+login in the log. Sign in at http://localhost:3000/sign-in.
+
+The login is printed once. To get a new password:
+
+```bash
+docker compose exec app npx tsx scripts/docker-start.ts --new-password
+```
+
+The app listens on port 3000 and Postgres on 5433, both only on your machine.
+Set `PE_PORT` or `PE_DB_PORT` to use other ports. `docker compose down -v`
+deletes the data.
+
+### For development
+
 You need Node.js 22 or later and Docker. Any Postgres 16 or later on your
 machine works in place of Docker.
 
@@ -135,7 +166,7 @@ machine works in place of Docker.
 git clone https://github.com/joeyarcisz/production-engine-source.git
 cd production-engine-source
 npm ci
-docker compose up -d   # Postgres 16 on port 5433
+docker compose up -d postgres   # Postgres 16 on port 5433
 npm run setup
 npm run dev
 ```
@@ -146,14 +177,13 @@ npm run dev
    you already have one.
 2. It refuses to continue if any database URL points off your machine.
 3. It applies the migrations and seeds the plan catalog.
-4. It creates a **Demo Studio** workspace and an owner login, and loads four
-   example jobs: one in pre-production, one shooting, one in wrap and one
-   closed.
+4. It creates the same **Demo Studio** workspace, owner login and four example
+   jobs.
 5. It prints the email and password to sign in with at
    http://localhost:3000/sign-in.
 
-Running it again is safe. The rest of the settings are optional and every one
-is described in [`.env.example`](.env.example):
+Running it again is safe, and prints a new password. The rest of the settings
+are optional and every one is described in [`.env.example`](.env.example):
 
 | To turn on | Set |
 | --- | --- |

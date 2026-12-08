@@ -22,6 +22,7 @@ import { isFoundingTenant } from "@/lib/billing/founding";
 import { notifyReferralCredit } from "@/lib/signup/referral-credit";
 import { cookies } from "next/headers";
 import { OAUTH_RESUME_COOKIE } from "@/lib/oauth/resume-cookie";
+import { secureCookies } from "@/lib/cookie-security";
 
 export const runtime = "nodejs";
 
@@ -128,7 +129,7 @@ export async function POST(request: Request): Promise<Response> {
       name: SESSION_COOKIE,
       value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_TTL_SECONDS,

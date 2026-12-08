@@ -14,6 +14,7 @@ import { assertSeatAvailableForWorkspace } from "@/lib/billing/capacity";
 import { PlanLimitError } from "@/lib/billing/plan-tiers";
 import { serializeSectionGrants } from "@/lib/section-permissions";
 import { zodMessage } from "@/lib/zod-message";
+import { secureCookies } from "@/lib/cookie-security";
 
 const schema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
@@ -147,7 +148,7 @@ export async function POST(
       name: SESSION_COOKIE,
       value: nextToken,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_TTL_SECONDS,

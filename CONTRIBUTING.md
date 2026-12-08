@@ -26,8 +26,8 @@ contribution.
 ## Making a change
 
 1. Fork the repository and create a branch from `main`.
-2. Get a working copy with `docker compose up -d` and `npm run setup`, as the
-   [README](README.md#run-it-on-your-machine) describes. You get a Demo Studio
+2. Get a working copy with `docker compose up -d postgres` and `npm run setup`,
+   as the [README](README.md#for-development) describes. You get a Demo Studio
    workspace with four example jobs to test against.
 3. Keep the change focused on one problem. Add or update tests that prove it.
 4. Run `npm run check` and `npm test` before you open the pull request. A few

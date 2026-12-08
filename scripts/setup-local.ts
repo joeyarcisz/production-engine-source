@@ -9,7 +9,7 @@
  *   5. Seeds the plan catalog and the example jobs, so every page has
  *      something on it.
  *
- * Start a database first with `docker compose up -d` (see docker-compose.yml),
+ * Start a database first with `docker compose up -d postgres` (see docker-compose.yml),
  * or point `.env.local` at any Postgres 16 or later on this machine.
  *
  * Running it again is safe. It never overwrites `.env.local`, the seeds are
@@ -28,9 +28,14 @@ export const DEMO_WORKSPACE = {
   docPrefix: "DEMO",
 } as const;
 
-/** Matches docker-compose.yml: port 5433, so a Postgres already on 5432 is left alone. */
-export const COMPOSE_DATABASE_URL =
-  "postgresql://postgres:postgres@localhost:5433/production_engine?sslmode=disable";
+/**
+ * Matches docker-compose.yml's Postgres: port 5433, so a Postgres already on
+ * 5432 is left alone, or PE_DB_PORT when that moves it.
+ */
+const COMPOSE_DB_PORT = /^\d{1,5}$/.test(process.env.PE_DB_PORT?.trim() ?? "")
+  ? process.env.PE_DB_PORT!.trim()
+  : "5433";
+export const COMPOSE_DATABASE_URL = `postgresql://postgres:postgres@localhost:${COMPOSE_DB_PORT}/production_engine?sslmode=disable`;
 
 /** Every variable that can name the database the app or a script opens. */
 const DATABASE_VARS = ["POSTGRES_PRISMA_URL", "POSTGRES_URL_NON_POOLING", "POSTGRES_URL", "DATABASE_URL"] as const;
@@ -89,6 +94,48 @@ function run(command: string, args: string[], env: NodeJS.ProcessEnv = process.e
   if (result.status !== 0) fail([`\`${command} ${args.join(" ")}\` failed. Fix the error above and run \`npm run setup\` again.`]);
 }
 
+/**
+ * Creates the Demo Studio workspace and its owner, then seeds the plan catalog
+ * and the example jobs. Both `npm run setup` and the Docker image's first start
+ * call it, after the database is migrated and its URL is in the environment.
+ * Running it again is safe; the owner gets a new password each time.
+ */
+export async function createDemoWorkspace(): Promise<{ email: string; password: string; tenantId: string }> {
+  // Imported only now: lib/prisma reads the database URL when it loads.
+  const { generatePassword, provisionUser } = await import("./provision-user");
+  const { PUBLIC_PLANS } = await import("../lib/billing/catalog");
+  const { seedExampleProjectForTenant } = await import("../lib/example-project-seed");
+
+  console.log("\nCreating the Demo Studio workspace and its owner...");
+  // Passed in so a second run prints a password that works: one provisionUser
+  // generates for an account that already exists is never stored.
+  const owner = await provisionUser({
+    password: generatePassword(),
+    email: DEMO_WORKSPACE.ownerEmail,
+    name: DEMO_WORKSPACE.ownerName,
+    tenantSlug: DEMO_WORKSPACE.slug,
+    tenantName: DEMO_WORKSPACE.name,
+    role: "OWNER",
+    docPrefix: DEMO_WORKSPACE.docPrefix,
+    billingStatus: "ACTIVE",
+    planTier: PUBLIC_PLANS[0].key,
+  });
+
+  // The seed writes the plan catalog. Its founder workspace is pointed at the
+  // one just created, so it adds no second workspace.
+  console.log("\nSeeding the plan catalog...");
+  run("npx", ["prisma", "db", "seed"], {
+    ...process.env,
+    FOUNDER_TENANT_SLUG: DEMO_WORKSPACE.slug,
+    FOUNDER_TENANT_NAME: DEMO_WORKSPACE.name,
+    FOUNDER_EMAIL: DEMO_WORKSPACE.ownerEmail,
+  });
+
+  console.log("\nSeeding the example jobs...");
+  await seedExampleProjectForTenant(owner.tenantId);
+  return owner;
+}
+
 async function main(): Promise<void> {
   const root = process.cwd();
   const envLocal = path.join(root, ".env.local");
@@ -128,35 +175,7 @@ async function main(): Promise<void> {
   console.log("\nApplying migrations...");
   run("npx", ["prisma", "migrate", "deploy"]);
 
-  // Imported only now: lib/prisma reads the database URL when it loads.
-  const { provisionUser } = await import("./provision-user");
-  const { PUBLIC_PLANS } = await import("../lib/billing/catalog");
-  const { seedExampleProjectForTenant } = await import("../lib/example-project-seed");
-
-  console.log("\nCreating the Demo Studio workspace and its owner...");
-  const owner = await provisionUser({
-    email: DEMO_WORKSPACE.ownerEmail,
-    name: DEMO_WORKSPACE.ownerName,
-    tenantSlug: DEMO_WORKSPACE.slug,
-    tenantName: DEMO_WORKSPACE.name,
-    role: "OWNER",
-    docPrefix: DEMO_WORKSPACE.docPrefix,
-    billingStatus: "ACTIVE",
-    planTier: PUBLIC_PLANS[0].key,
-  });
-
-  // The seed writes the plan catalog. Its founder workspace is pointed at the
-  // one just created, so it adds no second workspace.
-  console.log("\nSeeding the plan catalog...");
-  run("npx", ["prisma", "db", "seed"], {
-    ...process.env,
-    FOUNDER_TENANT_SLUG: DEMO_WORKSPACE.slug,
-    FOUNDER_TENANT_NAME: DEMO_WORKSPACE.name,
-    FOUNDER_EMAIL: DEMO_WORKSPACE.ownerEmail,
-  });
-
-  console.log("\nSeeding the example jobs...");
-  await seedExampleProjectForTenant(owner.tenantId);
+  const owner = await createDemoWorkspace();
 
   console.log(
     [
