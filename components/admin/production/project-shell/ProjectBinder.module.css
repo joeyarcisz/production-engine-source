@@ -1,0 +1,577 @@
+/*
+  Binder chrome for the project shell, ported from the approved mockups:
+  desktop rings and divider rail (production-binder), phone spiral and footer
+  tabs (pocket-binder), desktop Contents index and phone divider-stack index.
+  Values are the mockups' own. The pages inside are untouched: every piece
+  here sits in the margins the shell leaves around <main>'s children.
+*/
+
+.frame,
+.spiralBand {
+  --b-ground: #e9e4d9;
+  --b-sheet: #fffaf2;
+  --b-sheet-2: #f7f0e3;
+  --b-line: #d8cdbb;
+  --b-ink: #221d18;
+  --b-ink-2: #5d5348;
+  --b-mute: #6b6156;
+  --b-ring: #8d857a;
+  --b-ring-hi: #c9c2b6;
+  --b-hole: #d9d2c4;
+  --b-board: #2a2622;
+  --b-accent: #b8632a;
+  --t-brief: #eadcbc;
+  --t-prep: #d8dcc8;
+  --t-shoot: #d3dbe0;
+  --t-post: #e4d4cf;
+  --t-wrap: #dccfbb;
+  --t-edge: rgba(34, 29, 24, 0.18);
+  --b-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.frame [data-phase="brief"] { --c: var(--t-brief); }
+.frame [data-phase="prep"] { --c: var(--t-prep); }
+.frame [data-phase="shoot"] { --c: var(--t-shoot); }
+.frame [data-phase="post"] { --c: var(--t-post); }
+.frame [data-phase="wrap"] { --c: var(--t-wrap); }
+
+/* Desktop-only and phone-only pieces. Neither wrapper takes a grid cell in
+   <main>, so a page stays its only grid item (the Board's fill relies on it). */
+.frame { position: relative; }
+.desk { display: none; }
+.pocket { display: contents; }
+.spiralBand.pocket { display: block; }
+@media (min-width: 1024px) {
+  .desk {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .desk .rail,
+  .desk .contents { pointer-events: auto; }
+  .pocket,
+  .spiralBand.pocket { display: none; }
+}
+
+/* ── Desktop: the page the rings and rail are fixed to ──────────────── */
+@media (min-width: 1024px) {
+  .frame {
+    padding-left: 98px;
+    padding-right: 190px;
+    /* Room under the last row for the Walkthroughs button, which sits in this
+       margin's corner, so scrolling to the end never leaves a row under it. */
+    padding-bottom: 64px;
+    background: var(--b-ground);
+  }
+}
+
+/* The cover board the rings are mounted on, left of the sheet. */
+.board {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 40px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, rgba(34, 29, 24, 0.07), rgba(34, 29, 24, 0.02));
+  pointer-events: none;
+}
+
+/* The sheet's reinforced punch strip. */
+.punch {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 40px;
+  width: 58px;
+  border-left: 1px solid var(--b-line);
+  border-right: 1px solid rgba(34, 29, 24, 0.05);
+  background: linear-gradient(90deg, rgba(34, 29, 24, 0.025), transparent);
+  pointer-events: none;
+}
+
+/* Rings stay in view down a long page, like the mockup's three. */
+.ringCol {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 98px;
+  overflow: clip;
+  pointer-events: none;
+}
+.ringStick {
+  position: sticky;
+  top: var(--binder-top, 0px);
+  height: min(820px, calc(100vh - var(--binder-top, 0px) - 48px));
+}
+.hole {
+  position: absolute;
+  left: 62px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--b-hole);
+  box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.28), 0 0.5px 0 rgba(255, 255, 255, 0.7);
+  z-index: 3;
+}
+.ring {
+  position: absolute;
+  left: 16px;
+  width: 54px;
+  height: 13px;
+  margin-top: 1px;
+  border-radius: 9px;
+  border: 2.5px solid var(--b-ring);
+  border-right-color: transparent;
+  opacity: 0.55;
+  z-index: 2;
+  box-shadow: inset 0 1px 0 var(--b-ring-hi);
+}
+
+/* The sheet's fore-edge, with two pages stacked under it. */
+.foreEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 183px;
+  width: 8px;
+  overflow: clip;
+  pointer-events: none;
+}
+.foreEdge span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--b-line);
+}
+.foreEdge span:nth-child(2) { transform: translate(2.5px, 2.5px); opacity: 0.8; }
+.foreEdge span:nth-child(3) { transform: translate(5px, 5px); opacity: 0.6; }
+
+/* The rail and the Contents page hang from a zero-height anchor at the top of
+   the page. Pinned, the anchor sticks under the header the way the ring stick
+   does. Unlike the rings it does not clip to <main>: on a short page in a
+   short window the rail runs past the page floor, and the pane has to scroll
+   to reach the last tabs. */
+.railCol {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.railStick {
+  position: relative;
+  z-index: 10;
+  height: 0;
+}
+.railCol[data-pinned] .railStick {
+  position: sticky;
+  top: var(--binder-top, 0px);
+}
+
+/* ── Desktop divider rail (production-binder, verbatim) ──────────────── */
+.rail {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 170px;
+}
+.grp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 9px;
+}
+.tab {
+  --c: var(--t-prep);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  width: 40px;
+  margin-left: -6px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--t-edge);
+  border-left: 0;
+  border-radius: 0 7px 7px 0;
+  background: var(--c);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 1px 1px 0 rgba(34, 29, 24, 0.05);
+  transition: width 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.18s, background 0.18s;
+}
+.code {
+  flex: none;
+  width: 20px;
+  font: 600 10px/1 var(--b-mono);
+  letter-spacing: 0.06em;
+  color: rgba(34, 29, 24, 0.62);
+}
+.lbl {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--b-ink);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.rail:hover .tab,
+.rail:focus-within .tab { width: 150px; }
+.rail:hover .lbl,
+.rail:focus-within .lbl { opacity: 0.85; }
+.rail .tab:hover { transform: translateX(6px); }
+.tab[aria-current="page"] {
+  z-index: 4;
+  width: 156px;
+  height: 40px;
+  margin-block: -4px;
+  margin-left: -8px;
+  padding-left: 18px;
+  background: var(--b-sheet);
+  border-color: var(--b-line);
+  box-shadow: 2px 2px 0 rgba(34, 29, 24, 0.06), 6px 6px 14px -8px rgba(34, 29, 24, 0.35);
+}
+.tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--c);
+}
+.tab[aria-current="page"] .lbl { opacity: 1; font-weight: 700; }
+.tab[aria-current="page"] .code { color: var(--b-ink); }
+.rail:hover .tab[aria-current="page"] { width: 156px; transform: none; }
+.idx {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  width: 40px;
+  margin-left: -6px;
+  margin-bottom: 10px;
+  padding: 0 10px 0 14px;
+  border: 0;
+  border-radius: 0 7px 7px 0;
+  background: var(--b-board);
+  color: #f4efe6;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 0.18s;
+}
+.idx svg { flex: none; }
+.idxWord {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.rail:hover .idx,
+.rail:focus-within .idx { width: 150px; }
+.rail:hover .idxWord,
+.rail:focus-within .idxWord { opacity: 1; }
+
+/* ── Desktop index: Contents page (design B) ─────────────────────────── */
+.contents {
+  position: absolute;
+  z-index: 10;
+  top: 12px;
+  right: 188px;
+  width: 360px;
+  max-width: calc(100vw - 40px);
+  /* Fits under the header wherever it sits; a long index scrolls inside. */
+  max-height: calc(100vh - var(--binder-head-bottom, 0px) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 22px;
+  background: var(--b-sheet);
+  border: 1px solid var(--b-line);
+  border-radius: 2px;
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.45);
+  color: var(--b-ink);
+}
+.contentsTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.contentsProj { margin: 2px 0 14px; color: var(--b-mute); font-size: 13px; }
+.contentsPhase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 2px;
+  color: var(--b-mute);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--t-edge);
+  background: var(--c);
+}
+.row {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 2px;
+  color: var(--b-ink);
+  font-size: 13px;
+  line-height: 30px;
+  text-decoration: none;
+}
+.row:hover,
+.row:focus-visible { background: var(--b-sheet-2); }
+.fill {
+  flex: 1;
+  min-width: 12px;
+  margin: 0 6px;
+  border-bottom: 1px dotted var(--b-mute);
+  transform: translateY(-3px);
+}
+.num {
+  font: 500 11px var(--b-mono);
+  color: var(--b-mute);
+  font-variant-numeric: tabular-nums;
+}
+.row[aria-current="page"] { font-weight: 700; }
+.row[aria-current="page"] .num { color: var(--b-accent); }
+
+/* ── Phone: spiral binding under the header (pocket-binder, verbatim) ── */
+.spiralBand {
+  padding: 0 10px;
+  background: var(--b-ground);
+}
+.spiralBoard {
+  height: 10px;
+  border-radius: 10px 10px 0 0;
+  background: var(--b-board);
+}
+.spiral {
+  position: relative;
+  height: 16px;
+  overflow: visible;
+  background: var(--b-sheet);
+  border: 1px solid var(--b-line);
+  border-bottom: 0;
+}
+.spiralHole {
+  position: absolute;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--b-hole);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 0.5px 0 rgba(255, 255, 255, 0.55);
+}
+.coil {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 18px;
+  border: 2px solid var(--b-ring);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  opacity: 0.6;
+  box-shadow: inset 1px 0 0 var(--b-ring-hi);
+}
+
+/* ── Phone: divider tabs as the footer (pocket-binder, verbatim) ─────── */
+@media (max-width: 1023px) {
+  /* The ground fills the footer reserve, so a short page meets the tab bar
+     in paper color instead of the dark pane behind it. */
+  .frame {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    background: var(--b-ground);
+  }
+}
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 0 10px env(safe-area-inset-bottom, 0px);
+  background: var(--b-ground);
+}
+.tabbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 44px;
+}
+.pIdx {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 7px 7px 0 0;
+  background: var(--b-board);
+  color: #f4efe6;
+  cursor: pointer;
+}
+.tabscroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-right: 6px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.tabscroll::-webkit-scrollbar { display: none; }
+.pGrp {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin-right: 8px;
+}
+.pTab {
+  --c: var(--t-prep);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 30px;
+  border: 1px solid var(--t-edge);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: var(--c);
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.pTab .code { width: auto; }
+.pLbl {
+  display: none;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--b-ink);
+}
+.pTab[aria-current="page"] {
+  width: auto;
+  min-width: 64px;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--b-sheet);
+  border-color: var(--b-line);
+  border-top: 0;
+  box-shadow: 0 -3px 8px -4px rgba(34, 29, 24, 0.35);
+}
+.pTab[aria-current="page"] .code { color: var(--b-ink); }
+.pTab[aria-current="page"] .pLbl { display: inline; }
+
+/* ── Phone index: divider stack (design A) ──────────────────────────── */
+.scrim {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--binder-head-bottom, 0px);
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  z-index: 38;
+  background: rgba(0, 0, 0, 0.35);
+}
+.stack {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  z-index: 39;
+  display: flex;
+  flex-direction: column;
+  max-height: min(65vh, calc(100dvh - var(--binder-head-bottom, 0px) - 44px - env(safe-area-inset-bottom, 0px)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.stackPhase {
+  align-self: flex-start;
+  flex: none;
+  margin: 8px 0 5px 2px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--b-sheet);
+  color: var(--b-ink-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dt {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  margin-top: -4px;
+  padding: 0 14px;
+  border: 1px solid var(--t-edge);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: var(--c);
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.stackPhase + .dt { margin-top: 0; }
+.dt .code { width: 26px; }
+.dt .pLbl { display: inline; margin-left: 0; }
+.dt[aria-current="page"] {
+  background: var(--b-sheet);
+  border-color: var(--b-line);
+  box-shadow: 0 -3px 8px -4px rgba(34, 29, 24, 0.35);
+}
+.dt[aria-current="page"] .code { color: var(--b-ink); }
+.dt[aria-current="page"] .pLbl { font-weight: 700; }
+.dt:focus-visible { outline-offset: -2px; }
+
+/* Keyboard focus: an ink ring drawn inside the tab's own edge, so it reads on
+   every divider color and never spills onto the neighbor 2px away. The dark
+   index buttons take a paper ring instead. */
+.desk :is(a, button):focus-visible,
+.pocket :is(a, button):focus-visible {
+  outline: 2px solid var(--b-ink);
+  outline-offset: -2px;
+}
+.desk .idx:focus-visible,
+.pocket .pIdx:focus-visible { outline-color: var(--b-sheet); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab, .idx, .lbl, .idxWord { transition: none; }
+  .tabscroll { scroll-behavior: auto; }
+}

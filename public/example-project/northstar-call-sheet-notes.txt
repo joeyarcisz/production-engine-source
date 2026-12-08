@@ -1,0 +1,9 @@
+NORTHSTAR: EXAMPLE CALL SHEET OPERATING NOTES
+
+This is fictional training material.
+
+1. Product engineer must verify the demo unit is de-energized before macro coverage.
+2. Client claims representative is the only person authorized to approve spoken performance claims.
+3. Preserve the east-facing window for the first hero setup; move interview coverage later in the day.
+4. Keep one clear fire lane from stage door to the loading area.
+5. Media handoff requires camera master plus checksum-verified mirror before the camera card is cleared.

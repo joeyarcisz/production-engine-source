@@ -1,0 +1,10 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireAdminUser } from "@/lib/admin-auth";
+import { prisma } from "@/lib/prisma";
+import { withTenantRoute } from "@/lib/route-tenant";
+import { zodMessage } from "@/lib/zod-message";
+const schema = z.object({ name: z.string().trim().min(1).max(100).optional(), slug: z.string().trim().min(1).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(), description: z.string().trim().max(1000).nullable().optional() }).strict();
+async function PATCHInner(request: Request, { params }: { params: Promise<{ id: string }> }) { const auth = await requireAdminUser(); if (auth instanceof NextResponse) return auth; const parsed = schema.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 }); const { id } = await params; if (!(await prisma.vendorCategory.findFirst({ where: { id }, select: { id: true } }))) return NextResponse.json({ error: "Category not found" }, { status: 404 }); try { return NextResponse.json(await prisma.vendorCategory.update({ where: { id }, data: parsed.data })); } catch { return NextResponse.json({ error: "A category with that slug already exists" }, { status: 409 }); } }
+async function DELETEInner(_r: Request, { params }: { params: Promise<{ id: string }> }) { const auth = await requireAdminUser(); if (auth instanceof NextResponse) return auth; const { id } = await params; const row = await prisma.vendorCategory.findFirst({ where: { id }, select: { id: true, _count: { select: { vendors: true } } } }); if (!row) return NextResponse.json({ error: "Category not found" }, { status: 404 }); if (row._count.vendors) return NextResponse.json({ error: "Move vendors out of this category before deleting it" }, { status: 409 }); await prisma.vendorCategory.delete({ where: { id } }); return new NextResponse(null, { status: 204 }); }
+export const PATCH = withTenantRoute(PATCHInner); export const DELETE = withTenantRoute(DELETEInner);

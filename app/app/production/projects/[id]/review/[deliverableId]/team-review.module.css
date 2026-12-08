@@ -1,0 +1,204 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.backLink {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted, #767671);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--color-steel, #4b4b46);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.button {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-steel, #4b4b46);
+  background: transparent;
+  color: var(--color-steel, #4b4b46);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.button:hover {
+  background: var(--color-steel, #4b4b46);
+  color: #fff;
+}
+
+.buttonPrimary {
+  composes: button;
+  background: var(--color-steel, #4b4b46);
+  color: #fff;
+}
+
+.buttonPrimary:hover {
+  opacity: 0.85;
+}
+
+.dialog {
+  /* The CSS reset zeroes the dialog's own auto margins, which is what centers it. */
+  margin: auto;
+  border: 1px solid var(--color-steel, #4b4b46);
+  border-radius: 4px;
+  padding: 1.25rem;
+  width: min(520px, 92vw);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.dialogTitle {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted, #767671);
+}
+
+.input,
+.select {
+  font-size: 0.9rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #d8d6cf;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+.progressText {
+  font-size: 0.75rem;
+  color: var(--color-muted, #767671);
+  white-space: nowrap;
+}
+
+.error {
+  font-size: 0.8rem;
+  color: #b3261e;
+  margin: 0.5rem 0;
+}
+
+.actionsRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.linkRow {
+  border: 1px solid #e4e2da;
+  border-radius: 3px;
+  padding: 0.65rem 0.75rem;
+}
+
+.linkRowTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.linkLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.linkMeta {
+  font-size: 0.72rem;
+  color: var(--color-muted, #767671);
+}
+
+.linkActions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.smallButton {
+  composes: button;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.68rem;
+}
+
+.accessSentence {
+  font-size: 0.8rem;
+  background: #f5f3ec;
+  border: 1px solid #e4e2da;
+  border-radius: 3px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #e4e2da;
+  margin: 1rem 0;
+}
+
+@media (max-width: 400px) {
+  .dialog {
+    width: 94vw;
+    padding: 1rem;
+  }
+}
+
+/* Inside the app shell the room sits under the top bar and the project header. */
+.roomFrame {
+  --review-room-height: calc(100dvh - 18.5rem);
+}

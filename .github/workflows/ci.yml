@@ -1,0 +1,474 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+# onnxruntime-node ships CPU binaries for every platform inside its npm
+# tarball, but on linux/x64 ONLY, its postinstall also fetches three
+# CUDA/TensorRT GPU provider libraries from a NuGet feed. These runners have no
+# NVIDIA GPU, so those files can never be loaded: the download is pure cost and
+# a network dependency on every job that runs `npm ci`.
+#
+# It is not theoretical. Sharding took this workflow from three installs to
+# ten, and on 2a4f994f one of them failed with `connect ETIMEDOUT` reaching the
+# feed, which reddened main with an e2e failure that had nothing to do with any
+# test. Ten independent chances per run is what made a tolerable flake routine.
+#
+# `skip` makes the postinstall exit before it downloads anything. No other
+# platform requires those files, so this changes nothing for a developer on a
+# Mac, and nothing about which tests run.
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  # `npm run check` is lint, typecheck and the repository guard scripts in
+  # series. On one runner that was about four and a half minutes; the three
+  # parts are independent, so each gets its own runner and the wall time is
+  # the longest of them (typecheck, under two minutes).
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # --ignore-scripts is required: the postinstall hook runs `prisma generate`,
+      # and prisma is not on PATH before install, so a plain --dry-run exits 127
+      # and reports a script failure as lockfile drift.
+      - name: Verify lockfile is in sync with package.json
+        run: |
+          if ! npm ci --dry-run --ignore-scripts > /dev/null 2>npm-ci-dry-run.err; then
+            echo "::error::package-lock.json is out of sync with package.json."
+            echo "::error::Run 'npm install' locally and commit the updated package-lock.json."
+            cat npm-ci-dry-run.err
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `vercel-build` runs `prisma migrate deploy` before the new code takes
+      # traffic, and the deployment still serving selects every column its
+      # schema maps. A migration that drops or renames one of those breaks the
+      # live site until the build goes Ready: #941 dropped
+      # Deliverable.currentReviewRound and every deliverable query 500'd in
+      # that window. The check compares new migrations with the base commit's
+      # schema, so it needs that commit, which a shallow checkout lacks.
+      - name: Check migrations for drops the serving deployment still reads
+        env:
+          MIGRATION_DROP_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$MIGRATION_DROP_BASE"
+          npm run check:migration-drops
+
+      # Only the guard scripts shell out to ripgrep. The unit shards
+      # deliberately do NOT install it, so a test must never call `rg`: it
+      # would throw spawnSync ENOENT there and report a failure without ever
+      # running its assertion. That happened to the tenant-delete
+      # sanctioned-caller guard. Scan files in Node instead.
+      - name: Install repository check tools
+        run: sudo apt-get update && sudo apt-get install -y ripgrep
+
+      - name: Run repository guard scripts
+        run: npm run check:guards
+
+  # The suite is dealt across four runners (scripts/test-shard.mjs). One
+  # runner took about twelve minutes for the whole thing; four take about
+  # three each, and the fixed cost (containers, npm ci, migrations) is about
+  # a minute and a half per runner. The `unit` job below is the single check
+  # name the branch reports; it only passes when every shard passed.
+  unit-shard:
+    name: unit (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+      # Advisory locks, invoice numbering, and concurrent payment/reversal
+      # writes require parallel connections. The suite's default in-process
+      # database (pglite) is a single session, so these tests read this real
+      # Postgres URL and hard-fail in CI when it is missing. Other DB-backed
+      # tests keep their per-test ephemeral database because TEST_DATABASE_URL
+      # is intentionally not set for the whole unit job.
+      TEST_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/production_engine_concurrency?sslmode=disable
+      POSTGRES_PRISMA_URL: postgresql://postgres:postgres@127.0.0.1:5432/production_engine_concurrency?sslmode=disable
+      POSTGRES_URL_NON_POOLING: postgresql://postgres:postgres@127.0.0.1:5432/production_engine_concurrency?sslmode=disable
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: production_engine_concurrency
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      - name: Run unit tests (this shard)
+        run: node scripts/test-shard.mjs ${{ matrix.shard }} 4
+        env:
+          TEST_TIMINGS_OUT: test-timings-${{ matrix.shard }}.json
+
+      - name: Upload per-file test timings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-timings-${{ matrix.shard }}
+          path: test-timings-${{ matrix.shard }}.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  unit:
+    needs: unit-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every shard must have passed
+        run: |
+          echo "unit-shard result: ${{ needs.unit-shard.result }}"
+          test "${{ needs.unit-shard.result }}" = "success"
+
+  # Two runners each build the bundle and run half the specs. The honesty
+  # check runs once, over both shards' reports, in the `e2e` job below, so a
+  # required spec that quietly stopped running in either half still fails.
+  # The production bundle is built once here and handed to both e2e shards
+  # as an artifact, so each shard pays a download (about a minute) instead
+  # of a build (about three). The build gets the same database, seed and
+  # session secret the shards get, because that is what it always had; the
+  # shards mint their own at runtime, which is fine because nothing in the
+  # bundle depends on the value.
+  e2e-build:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+      # Canonical OAuth issuer for the local test server. Never a live host.
+      NEXT_PUBLIC_APP_URL: https://production-engine.test
+      # The typecheck job is the type gate; the build's duplicate check ran
+      # out of heap here intermittently (next.config.ts).
+      PE_SKIP_BUILD_TYPECHECK: "1"
+      # Ephemeral CI database. No production data, no secrets.
+      POSTGRES_PRISMA_URL: postgresql://postgres:postgres@127.0.0.1:5432/production_engine_e2e?sslmode=disable
+      POSTGRES_URL_NON_POOLING: postgresql://postgres:postgres@127.0.0.1:5432/production_engine_e2e?sslmode=disable
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: production_engine_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      # Signing key for the pe_session cookie. Generated per run, thrown away
+      # with the runner, and only ever used against the ephemeral service
+      # container. Deliberately NOT a repository secret: nothing here should be
+      # reusable anywhere else.
+      - name: Mint an ephemeral session secret
+        run: echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      # Two isolated tenants with distinct, assertable data. This is what makes
+      # tests/e2e/two-tenant-isolation.spec.ts execute instead of skip; before
+      # this step existed it had never run once. The seed refuses any database
+      # host that is not loopback.
+      - name: Seed two isolated e2e tenants
+        run: npx tsx scripts/seed-e2e-tenants.ts --out .e2e/seed.json
+
+      # Publish the seeded credentials to the E2E_* capability variables that
+      # tests/e2e/helpers/env.ts gates on. Test-only logins on an ephemeral
+      # database; they grant nothing outside this runner.
+      - name: Export seeded tenant capabilities
+        run: |
+          node -e '
+            const seed = require("./.e2e/seed.json");
+            const out = [
+              ["E2E_SEED_FILE", process.cwd() + "/.e2e/seed.json"],
+              ["E2E_TENANT_A_EMAIL", seed.a.email],
+              ["E2E_TENANT_A_PASSWORD", seed.a.password],
+              ["E2E_TENANT_B_EMAIL", seed.b.email],
+              ["E2E_TENANT_B_PASSWORD", seed.b.password],
+              ["E2E_TENANT_B_NAME", seed.b.tenantName],
+              ["TEST_DATABASE_URL", process.env.POSTGRES_PRISMA_URL],
+              ["E2E_APPROVAL_TOKEN_PENDING", seed.a.approvalTokens.pending],
+              ["E2E_APPROVAL_TOKEN_EXPIRED", seed.a.approvalTokens.expired],
+              ["E2E_APPROVAL_TOKEN_REVOKED", seed.a.approvalTokens.revoked],
+            ];
+            require("fs").appendFileSync(process.env.GITHUB_ENV, out.map(([k, v]) => k + "=" + v).join("\n") + "\n");
+          '
+
+      # Built here rather than inside playwright's `webServer` so a build failure
+      # reads as a build failure instead of a webServer start timeout.
+      - name: Build production bundle
+        run: npm run build
+
+      # Every hand-written selector in app/globals.css must reach the built
+      # sheet. The same check gates vercel-build; running it on this cold
+      # build catches a selector the check itself mis-normalizes before it can
+      # block a production deploy.
+      - name: Check the built CSS carries app/globals.css
+        run: npm run check:built-css
+
+      # The historical price bands are one company's price history and must
+      # stay on the server. The same check gates vercel-build.
+      - name: Check the built browser code carries no price bands
+        run: npm run check:built-bands
+
+      # One tarball uploads far faster than the tens of thousands of files in
+      # .next. The cache directory is the build's own scratch and is not
+      # needed to serve.
+      - name: Pack the build
+        run: tar --exclude=./.next/cache -czf next-build.tgz ./.next
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v7
+        with:
+          name: next-build
+          path: next-build.tgz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  e2e-shard:
+    name: e2e (${{ matrix.shard }}/2)
+    needs: e2e-build
+    # Pinned, not ubuntu-latest. When ubuntu-latest moved to 26.04 the pinned
+    # Playwright refused to install Chromium there ("Playwright does not
+    # support chromium on ubuntu26.04-x64"), so both shards died before running
+    # a spec and the required e2e check went red on every pull request. Move
+    # this forward together with a Playwright upgrade that supports the image.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+      NEXT_PUBLIC_APP_URL: https://production-engine.test
+      # Ephemeral CI database. No production data, no secrets.
+      POSTGRES_PRISMA_URL: postgresql://postgres:postgres@127.0.0.1:5432/production_engine_e2e?sslmode=disable
+      POSTGRES_URL_NON_POOLING: postgresql://postgres:postgres@127.0.0.1:5432/production_engine_e2e?sslmode=disable
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: production_engine_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      # Signing key for the pe_session cookie. Generated per run, thrown away
+      # with the runner, and only ever used against the ephemeral service
+      # container. Deliberately NOT a repository secret: nothing here should be
+      # reusable anywhere else.
+      - name: Mint an ephemeral session secret
+        run: echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      # Two isolated tenants with distinct, assertable data. This is what makes
+      # tests/e2e/two-tenant-isolation.spec.ts execute instead of skip; before
+      # this step existed it had never run once. The seed refuses any database
+      # host that is not loopback.
+      - name: Seed two isolated e2e tenants
+        run: npx tsx scripts/seed-e2e-tenants.ts --out .e2e/seed.json
+
+      # Publish the seeded credentials to the E2E_* capability variables that
+      # tests/e2e/helpers/env.ts gates on. Test-only logins on an ephemeral
+      # database; they grant nothing outside this runner.
+      - name: Export seeded tenant capabilities
+        run: |
+          node -e '
+            const seed = require("./.e2e/seed.json");
+            const out = [
+              ["E2E_SEED_FILE", process.cwd() + "/.e2e/seed.json"],
+              ["E2E_TENANT_A_EMAIL", seed.a.email],
+              ["E2E_TENANT_A_PASSWORD", seed.a.password],
+              ["E2E_TENANT_B_EMAIL", seed.b.email],
+              ["E2E_TENANT_B_PASSWORD", seed.b.password],
+              ["E2E_TENANT_B_NAME", seed.b.tenantName],
+              ["TEST_DATABASE_URL", process.env.POSTGRES_PRISMA_URL],
+              ["E2E_APPROVAL_TOKEN_PENDING", seed.a.approvalTokens.pending],
+              ["E2E_APPROVAL_TOKEN_EXPIRED", seed.a.approvalTokens.expired],
+              ["E2E_APPROVAL_TOKEN_REVOKED", seed.a.approvalTokens.revoked],
+            ];
+            require("fs").appendFileSync(process.env.GITHUB_ENV, out.map(([k, v]) => k + "=" + v).join("\n") + "\n");
+          '
+
+      - name: Download the build
+        uses: actions/download-artifact@v8
+        with:
+          name: next-build
+
+      - name: Unpack the build
+        run: tar -xzf next-build.tgz && test -f .next/BUILD_ID
+
+      # The signed-in tenant tests now RUN. What still skips declares a named
+      # capability in tests/e2e/helpers/env.ts, and the honesty check below
+      # fails the job if any skip is unjustified or if the isolation spec goes
+      # quiet.
+      - name: Run Playwright e2e suite (this shard)
+        run: npx playwright test --shard=${{ matrix.shard }}/2
+        env:
+          PLAYWRIGHT_PREBUILT: "1"
+
+      # The honesty check needs every shard's report, so each shard publishes
+      # its own and the `e2e` job reads them together.
+      - name: Upload this shard's results report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results-${{ matrix.shard }}
+          path: test-results/results.json
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  e2e:
+    needs: e2e-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Download every shard's results report
+        uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-results-*
+          path: e2e-results
+
+      # A green suite that skipped its important tests reads as proof and is
+      # not one. This fails the job if tests/e2e/two-tenant-isolation.spec.ts
+      # stopped running in every shard, or if any skip lacks a justified
+      # reason. It runs even when a shard failed, so the tally is in the log.
+      - name: Assert the e2e suite is honest across all shards
+        run: |
+          ls -R e2e-results
+          node scripts/assert-e2e-honest.mjs e2e-results/*/results.json
+
+      - name: Every shard must have passed
+        run: |
+          echo "e2e-shard result: ${{ needs.e2e-shard.result }}"
+          test "${{ needs.e2e-shard.result }}" = "success"

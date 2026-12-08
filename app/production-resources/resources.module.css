@@ -1,0 +1,151 @@
+/**
+ * Guide-only classes. The paper ground, nav, footer, and shared type roles
+ * (crumbs, split, index, entries, faq, closing) come from the shell's
+ * site.module.css; these fill in the guide-specific pieces.
+ */
+
+.guideTitle {
+  max-width: 20em;
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(38px, 4.15vw, 52px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.audience {
+  max-width: 36em;
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.audience strong {
+  font-weight: 500;
+  color: var(--graphite);
+}
+
+.stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack > li {
+  padding: 24px 0 26px;
+  border-top: 1px solid var(--rule);
+}
+
+.stack > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > li {
+  padding: 24px 0 26px;
+  border-top: 1px solid var(--rule);
+}
+
+.steps > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr);
+  gap: 0 16px;
+}
+
+.stepNumber {
+  font-family: var(--head);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--iron);
+}
+
+.checks {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.checks li::marker {
+  color: var(--iron);
+}
+
+.scorecard {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.scorecard li::marker {
+  color: var(--iron);
+}
+
+.fit {
+  display: grid;
+  gap: 32px 40px;
+}
+
+.fitTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.fitList {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.fitList li::marker {
+  color: var(--iron);
+}
+
+.boundary {
+  margin: 32px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.boundary strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .guideTitle {
+    font-size: clamp(32px, 9.5vw, 38px);
+  }
+}

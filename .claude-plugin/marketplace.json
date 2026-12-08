@@ -1,0 +1,17 @@
+{
+  "name": "production-engine",
+  "owner": {
+    "name": "Joey Arcisz",
+    "email": "joey@gearedlikeamachine.com"
+  },
+  "metadata": {
+    "description": "Claude plugins for Production Engine, the production-management workspace for commercial video."
+  },
+  "plugins": [
+    {
+      "name": "production-engine",
+      "source": "./plugins/production-engine",
+      "description": "Read your Production Engine workspace from Claude: projects, budgets, actuals, purchase orders, invoices, vendors, contacts and the connected bank feed."
+    }
+  ]
+}

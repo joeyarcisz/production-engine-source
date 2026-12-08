@@ -1,0 +1,1111 @@
+/* production-engine.com public pages.
+   One quiet paper system for every public page: the nav, the footer, the
+   buttons, the type roles, the paper sheet and the closing call to action.
+   Rajdhani is for display lines only and set in sentence case; everything
+   else is Inter. A piece only one page uses lives beside that page. */
+
+.page {
+  --ground: #ebe6dc;
+  --sheet: #fffaf2;
+  --sheet-rule: #ebe3d5;
+  --sheet-border: #d8cdbb;
+  --ink: #0a0a0a;
+  --graphite: #2a2722;
+  --iron: #5c5446;
+  --rule: rgba(10, 10, 10, 0.12);
+  --rule-strong: rgba(10, 10, 10, 0.3);
+  --positive: #3b654d;
+  --head: var(--font-rajdhani), Rajdhani, sans-serif;
+  --body: var(--font-inter), Inter, system-ui, sans-serif;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: 32px;
+}
+
+/* ─── Nav ─────────────────────────────────────────────── */
+
+.navInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 80px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.brandName {
+  font-family: var(--head);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.navLink {
+  font-size: 15px;
+  color: var(--iron);
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.navLink:hover,
+.navLink[aria-current="page"] {
+  color: var(--ink);
+}
+
+.navLinkWide {
+  display: none;
+}
+
+/* ─── Buttons and links ───────────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.buttonSmall {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.buttonPrimary {
+  background: var(--ink);
+  color: #f7f2e8;
+}
+
+.buttonPrimary:hover {
+  background: var(--graphite);
+}
+
+.buttonPrimary:disabled:hover {
+  background: var(--ink);
+}
+
+.buttonSecondary {
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+}
+
+.buttonSecondary:hover {
+  border-color: var(--ink);
+}
+
+.buttonBlock {
+  width: 100%;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform 150ms ease;
+}
+
+.textLink:hover .arrow {
+  transform: translateX(3px);
+}
+
+.inlineLink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(10, 10, 10, 0.25);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.inlineLink:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ─── Page intro ──────────────────────────────────────── */
+
+.intro {
+  padding-top: clamp(48px, 7vw, 104px);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--iron);
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: rgba(92, 84, 70, 0.5);
+}
+
+.crumbs a {
+  color: var(--iron);
+  transition: color 150ms ease;
+}
+
+.crumbs a:hover {
+  color: var(--ink);
+}
+
+.kicker {
+  margin: 0 0 20px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--iron);
+}
+
+.pageTitle {
+  max-width: 15em;
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(44px, 5.4vw, 76px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 34em;
+  margin: 28px 0 0;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.leadNote {
+  max-width: 36em;
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin-top: 40px;
+}
+
+/* ─── Sections ────────────────────────────────────────── */
+
+.section {
+  padding-top: clamp(88px, 10vw, 136px);
+}
+
+/* The last section on a page with no closing call to action. */
+.sectionEnd {
+  padding-bottom: clamp(96px, 10vw, 136px);
+}
+
+.sectionLabel {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--iron);
+}
+
+.sectionTitle {
+  max-width: 16em;
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.sectionLead {
+  max-width: 36em;
+  margin: 20px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.statement {
+  max-width: 25em;
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(22px, 1.6vw + 16px, 38px);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.note {
+  max-width: 42em;
+  margin: 32px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+/* A label column beside a content column, divided by one rule. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 64px;
+  padding-top: 40px;
+  border-top: 1px solid var(--rule);
+}
+
+.split + .split {
+  margin-top: 72px;
+}
+
+.splitTitle {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.splitBody {
+  max-width: 24em;
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+/* ─── Entries: titled paragraphs in two columns ───────── */
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  padding: 28px 0 32px;
+  border-top: 1px solid var(--rule);
+}
+
+.entryTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.entryBody {
+  max-width: 34em;
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+/* ─── Index: a list of pages, one row each ────────────── */
+
+.index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indexLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  padding: 22px 0 24px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.index li:first-child .indexLink {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.indexTitle {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.indexDek {
+  grid-column: 1;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.indexArrow {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--iron);
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.indexLink:hover .indexTitle {
+  text-decoration-color: currentColor;
+}
+
+.indexLink:hover .indexArrow {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* ─── Comparison table ────────────────────────────────── */
+
+.tableWrap {
+  margin-top: 48px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.table thead th {
+  padding: 0 24px 14px 0;
+  border-bottom: 1px solid var(--rule-strong);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--iron);
+  vertical-align: bottom;
+}
+
+.table tbody th,
+.table tbody td {
+  padding: 18px 24px 18px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.table tbody th {
+  width: 24%;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.table tbody td {
+  color: var(--iron);
+}
+
+.table tbody td:last-child,
+.table thead th:last-child {
+  color: var(--ink);
+}
+
+.table tr > :last-child {
+  padding-right: 0;
+}
+
+/* ─── Questions ───────────────────────────────────────── */
+
+.faq {
+  max-width: 46em;
+  margin: 48px 0 0;
+}
+
+.faqItem {
+  padding: 28px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.faqQuestion {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.faqAnswer {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--iron);
+}
+
+/* ─── Paper sheet ─────────────────────────────────────── */
+
+.sheet {
+  overflow: hidden;
+  background: var(--sheet);
+  border: 1px solid var(--sheet-border);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px rgba(60, 45, 25, 0.06),
+    0 32px 64px -32px rgba(60, 45, 25, 0.28);
+}
+
+/* ─── Closing ─────────────────────────────────────────── */
+
+.closing {
+  padding-block: clamp(112px, 12vw, 168px) clamp(96px, 10vw, 136px);
+  text-align: center;
+}
+
+.closingMark {
+  display: inline-flex;
+  color: var(--ink);
+}
+
+.closingTitle {
+  max-width: 15em;
+  margin: 32px auto 0;
+  font-family: var(--head);
+  font-size: clamp(36px, 4.4vw, 60px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.closingLead {
+  max-width: 30em;
+  margin: 24px auto 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.closingNote {
+  margin: 24px 0 0;
+  font-size: 14px;
+  color: var(--iron);
+}
+
+/* ─── Footer ──────────────────────────────────────────── */
+
+.footer {
+  border-top: 1px solid var(--rule);
+}
+
+.footerTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  padding: 64px 0 56px;
+}
+
+.footerBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.footerAbout {
+  max-width: 22em;
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.footerHeading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.footerList {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.footerList a,
+.footerBottom a {
+  color: var(--iron);
+  transition: color 150ms ease;
+}
+
+.footerList a:hover,
+.footerBottom a:hover {
+  color: var(--ink);
+}
+
+.footerBottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  color: var(--iron);
+}
+
+.footerLegal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+/* ─── Documents: privacy, terms, security, DPA, status ── */
+
+.document {
+  max-width: 44em;
+  padding-bottom: clamp(96px, 10vw, 136px);
+}
+
+.documentDate {
+  margin: 20px 0 0;
+  font-size: 15px;
+  color: var(--iron);
+}
+
+.documentBody {
+  display: grid;
+  gap: 48px;
+  margin-top: clamp(48px, 6vw, 72px);
+  padding-top: clamp(40px, 5vw, 56px);
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--graphite);
+}
+
+.documentSection {
+  display: grid;
+  gap: 14px;
+}
+
+.documentSection p {
+  margin: 0;
+}
+
+.documentSectionTitle {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(24px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* One question and its answer inside a document section (the FAQ on
+   /connect). Quieter than the section title, so the section still leads. */
+.documentQuestion {
+  display: grid;
+  gap: 4px;
+}
+
+.documentQuestion h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.documentList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.documentList li::marker {
+  color: var(--iron);
+}
+
+.documentBody a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(10, 10, 10, 0.3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.documentBody a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* A button inside a document keeps the button look. The prose link rule above
+   would otherwise underline it and paint a primary label ink on ink. */
+.documentBody a.button {
+  text-decoration: none;
+}
+
+.documentBody a.buttonPrimary {
+  color: #f7f2e8;
+}
+
+/* An open field the owner must confirm, marked the way a draft would. */
+.placeholder {
+  padding: 1px 6px;
+  color: var(--iron);
+  border: 1px dashed rgba(10, 10, 10, 0.35);
+  border-radius: 4px;
+}
+
+/* ─── Forms ───────────────────────────────────────────── */
+
+.form {
+  display: grid;
+  gap: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--graphite);
+}
+
+.fieldOptional {
+  font-weight: 400;
+  color: var(--iron);
+}
+
+/* 16px text keeps iOS from zooming the page when a field takes focus. */
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: #fffdf8;
+  border: 1px solid rgba(10, 10, 10, 0.22);
+  border-radius: 6px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* The app's measured muted tone: 5.95:1 on a field. */
+.input::placeholder {
+  color: #6b6156;
+}
+
+.input:hover {
+  border-color: rgba(10, 10, 10, 0.4);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+}
+
+/* The estimator embeds the app's panel, whose fields are painted by the
+   unlayered .admin-paper rules in globals.css. Those beat the panel's layered
+   Tailwind focus classes, so its brief field looked the same focused or not.
+   It takes the public field's focus instead. */
+.page :global(.admin-paper) :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+}
+
+textarea.input {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* A drawn chevron, so the select looks the same in every browser. */
+.select {
+  position: relative;
+  display: block;
+}
+
+.select .input {
+  appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+}
+
+.select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--iron);
+  border-bottom: 1.5px solid var(--iron);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.fieldHint,
+.formNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+/* A form's own result, such as "Check your email". */
+.formHeading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.formText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.formError {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8a2b1d;
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fieldset legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(10, 10, 10, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.choice:hover {
+  border-color: var(--ink);
+}
+
+.choice[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #f7f2e8;
+}
+
+/* An action that reads as a link, such as "Start over". */
+.quietButton {
+  justify-self: center;
+  padding: 4px;
+  font-size: 14px;
+  color: var(--iron);
+  text-decoration: underline;
+  text-decoration-color: rgba(92, 84, 70, 0.4);
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.quietButton:hover {
+  color: var(--ink);
+}
+
+/* A form beside the words that explain it: request access. */
+.formSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(48px, 7vw, 112px);
+  align-items: start;
+  padding-bottom: clamp(96px, 10vw, 136px);
+}
+
+.formSheet {
+  padding: clamp(24px, 3vw, 40px);
+}
+
+/* A working surface under the intro: the estimator. */
+.toolSection {
+  padding-block: clamp(40px, 5vw, 64px) clamp(96px, 10vw, 136px);
+}
+
+/* ─── Sign in and sign up ─────────────────────────────── */
+
+.authMain {
+  display: grid;
+  justify-items: center;
+  padding: clamp(24px, 5vw, 64px) 20px clamp(80px, 10vw, 120px);
+}
+
+.authColumn {
+  width: 100%;
+  max-width: 440px;
+}
+
+.authMark {
+  margin: 0 0 24px;
+}
+
+.authTitle {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(38px, 4.2vw, 52px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.authLead {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.authSheet {
+  margin-top: 32px;
+  padding: 32px;
+}
+
+.authAside {
+  margin: 24px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--iron);
+}
+
+.authAside + .authAside {
+  margin-top: 4px;
+}
+
+/* ─── Responsive ──────────────────────────────────────── */
+
+@media (min-width: 1024px) {
+  .navLinkWide {
+    display: inline;
+  }
+}
+
+@media (max-width: 1023px) {
+  .formSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footerTop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .footerTop > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .navLinks {
+    gap: 20px;
+  }
+
+  .navLinkOptional {
+    display: none;
+  }
+
+  .entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The comparison table restacks: one block per row, each cell under
+     the name of its column. The header row stays for screen readers. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody,
+  .table tbody tr,
+  .table tbody th,
+  .table tbody td {
+    display: block;
+  }
+
+  .table tbody tr {
+    padding: 22px 0 24px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .table tbody th,
+  .table tbody td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .table tbody td {
+    margin-top: 12px;
+  }
+
+  .table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13px;
+    color: var(--iron);
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 20px;
+  }
+
+  .navInner {
+    height: 68px;
+  }
+
+  .brandName {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+
+  .actions {
+    gap: 8px 24px;
+  }
+
+  .entries {
+    margin-top: 40px;
+  }
+
+  .split + .split {
+    margin-top: 56px;
+  }
+
+  .sheet {
+    border-radius: 8px;
+  }
+
+  .authSheet {
+    margin-top: 24px;
+    padding: 24px 20px;
+  }
+
+  .footerTop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 24px;
+    padding-top: 48px;
+  }
+}
+
+@media (max-width: 379px) {
+  .navLinkSignIn {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    transition: none !important;
+  }
+}

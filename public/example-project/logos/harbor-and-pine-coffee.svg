@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Harbor &amp; Pine Coffee (Example) logo">
+  <rect width="240" height="96" rx="10" fill="#F7F1E3"/>
+  <g transform="translate(40 48)">
+    <circle r="25" fill="none" stroke="#2F3B2A" stroke-width="2.5"/>
+    <path d="M0 -15 L9 -2 L4 -2 L11 8 L-11 8 L-4 -2 L-9 -2 Z" fill="#2F3B2A"/>
+    <rect x="-1.6" y="8" width="3.2" height="6" fill="#2F3B2A"/>
+    <path d="M-17 17 Q-8.5 12 0 17 T17 17" fill="none" stroke="#C9A227" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <text x="76" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="700" fill="#2F3B2A">Harbor &amp; Pine</text>
+  <text x="77" y="65" font-family="Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing="4.6" fill="#9A7A14">COFFEE ROASTERS</text>
+  <text x="228" y="88" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="7" letter-spacing="1.5" fill="#8A8A80">EXAMPLE</text>
+</svg>

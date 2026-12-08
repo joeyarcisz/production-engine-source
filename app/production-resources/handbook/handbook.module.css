@@ -1,0 +1,311 @@
+/**
+ * Handbook-only layout. Type roles, rules and colors come from the shell's
+ * site.module.css and resources.module.css; this file adds the table of
+ * contents, meta line, checklist boxes, definitions, notes and the article
+ * measure.
+ */
+
+.meta {
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.toc {
+  max-width: 68ch;
+  margin: 40px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.tocTitle {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--iron);
+}
+
+.tocList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.6em;
+  list-style: decimal;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--iron);
+}
+
+.tocList a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(10, 10, 10, 0.25);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.tocList a:hover {
+  text-decoration-color: currentColor;
+}
+
+.articleBody {
+  padding-top: clamp(56px, 7vw, 88px);
+  padding-bottom: 8px;
+}
+
+.section {
+  scroll-margin-top: 24px;
+  padding-top: 40px;
+  border-top: 1px solid var(--rule);
+}
+
+.section + .section {
+  margin-top: 72px;
+}
+
+.sectionBody {
+  display: grid;
+  gap: 24px;
+  max-width: 100%;
+  margin-top: 24px;
+  min-width: 0;
+}
+
+.paragraph {
+  max-width: 68ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+
+.listBullet {
+  list-style: disc;
+}
+
+.listOrdered {
+  list-style: decimal;
+}
+
+.list li::marker {
+  color: var(--iron);
+}
+
+.checklist {
+  max-width: 68ch;
+}
+
+.checkItems {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.checkItems li {
+  position: relative;
+  padding-left: 30px;
+  overflow-wrap: anywhere;
+}
+
+.checkItems li::before {
+  content: "";
+  position: absolute;
+  top: 0.32em;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--iron);
+}
+
+/* Tables take the full content width and scroll inside their wrapper. */
+.tableScroll {
+  margin-top: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Below 768px the shared site table restacks into one block per row, each
+   cell under its data-label. A minimum width there would hold every stacked
+   row wider than the column and clip its text inside the scroll box, so these
+   rules apply only to the full table layout. */
+@media (min-width: 768px) {
+  .table {
+    min-width: 560px;
+  }
+
+  .table tbody th {
+    width: auto;
+    min-width: 9em;
+  }
+
+  .table tbody th,
+  .table tbody td,
+  .table thead th {
+    padding-right: 24px;
+  }
+
+  .table tr > :last-child {
+    padding-right: 0;
+  }
+}
+
+.caption {
+  padding: 0 0 14px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.definitions {
+  display: grid;
+  max-width: 68ch;
+  margin: 0;
+}
+
+.definition {
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.definition:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.definition dt {
+  scroll-margin-top: 24px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.definition dd {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  max-width: 68ch;
+  padding: 18px 20px;
+  border: 1px solid var(--rule-strong);
+}
+
+.note p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+
+.note strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.fits {
+  max-width: 68ch;
+  margin-top: 72px;
+  padding: 20px 22px;
+  border: 1px solid var(--rule);
+}
+
+.fitsTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.fitsBody {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.faqList {
+  max-width: 68ch;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faqList > li {
+  padding: 24px 0 26px;
+  border-top: 1px solid var(--rule);
+}
+
+.faqList > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.moreWrap {
+  margin-top: 72px;
+}
+
+/* Sources behind an article's figures: numbered, quieter than body text,
+   and free to wrap long publisher names and titles on a phone. */
+.sourceList {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+  margin: 24px 0 0;
+  padding-left: 1.4em;
+  /* The site reset strips list markers; the numbers are the point here. */
+  list-style: decimal;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+
+.sourceList li::marker {
+  color: var(--iron);
+}
+
+.moreBody {
+  margin-top: 24px;
+}
+
+.moreDek {
+  margin-top: 6px;
+}
+
+.hubLink {
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .section + .section,
+  .fits,
+  .moreWrap {
+    margin-top: 56px;
+  }
+}

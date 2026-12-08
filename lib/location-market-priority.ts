@@ -1,0 +1,6 @@
+export interface LocationMarketPriorityInput { name?: string | null; title?: string | null; address?: string | null; region?: string | null; city?: string | null; state?: string | null; tier?: number | null }
+export const PRIMARY_LOCATION_MARKET_FILTER_VALUE = "primary";
+function text(value: string | null | undefined) { return (value ?? "").localeCompare.bind(value ?? ""); }
+export function locationMarketPriority(location: LocationMarketPriorityInput, preferredRegion?: string | null) { if (!preferredRegion) return 1; const preferred = preferredRegion.toLowerCase(); return [location.region, location.city, location.state, location.address].some((value) => value?.toLowerCase().includes(preferred)) ? 0 : 1; }
+export function isPreferredLocationMarket(location: LocationMarketPriorityInput, preferredRegion?: string | null) { return Boolean(preferredRegion) && locationMarketPriority(location, preferredRegion) === 0; }
+export function compareLocationListingPriority<T extends LocationMarketPriorityInput>(a: T, b: T, preferredRegion?: string | null) { return locationMarketPriority(a, preferredRegion) - locationMarketPriority(b, preferredRegion) || (a.tier ?? 99) - (b.tier ?? 99) || text(a.region)(b.region ?? "") || text(a.name ?? a.title)(b.name ?? b.title ?? ""); }

@@ -1,0 +1,272 @@
+.stage {
+  /* The screening stage stays dark even inside the paper shell, which remaps
+     these tokens to cream. Restating them here scopes the dark set to the stage. */
+  --color-black: #0b0b0a;
+  --color-card: #161614;
+  --color-card-border: #2c2a26;
+  --color-steel: #d8d2c7;
+  --color-chrome: #8f887c;
+  --color-muted: #8f887c;
+  --color-white: #ffffff;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-black);
+  color: var(--color-steel);
+  width: 100%;
+}
+
+.picture {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--color-black);
+  overflow: hidden;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--color-black);
+  display: block;
+}
+
+.overlay,
+.overlayDrawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.overlayDrawing {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.shape,
+.shapeDim,
+.shapeActive {
+  fill: none;
+}
+
+.shapeDim {
+  opacity: 0.45;
+}
+
+.shapeActive {
+  opacity: 1;
+}
+
+.loading,
+.errorState {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  text-align: center;
+  padding: 1rem;
+}
+
+.errorState p {
+  margin: 0;
+  color: var(--color-steel);
+}
+
+.linkCard {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--color-steel);
+  font-family: var(--font-body);
+  text-align: center;
+  padding: 1rem;
+}
+
+.linkHost {
+  color: var(--color-muted);
+}
+
+.linkOpen {
+  color: var(--color-white);
+  text-decoration: underline;
+  font-family: var(--font-body);
+}
+
+.linkOpen:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.downloadLink {
+  color: var(--color-white);
+  text-decoration: underline;
+  font-family: var(--font-body);
+}
+
+.downloadLink:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.timelineWrap {
+  border-top: 1px solid var(--color-card-border);
+  background: var(--color-black);
+  padding: 0.5rem 0.75rem;
+}
+
+.timelineTrack {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.timelineTrack:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.timelineSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.timelineBase {
+  fill: var(--color-card);
+}
+
+.timelineBuffered {
+  fill: var(--color-card-border);
+}
+
+.timelineProgress {
+  fill: var(--color-steel);
+}
+
+.marker {
+  fill: var(--color-chrome);
+  cursor: pointer;
+}
+
+.marker:focus-visible,
+.markerActive:focus-visible,
+.markerResolved:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 1px;
+}
+
+.markerActive {
+  fill: var(--color-white);
+  cursor: pointer;
+}
+
+.markerResolved {
+  fill: var(--color-chrome);
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+.transportStrip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--color-card-border);
+  background: var(--color-black);
+}
+
+.transportRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stage .button,
+.stage .buttonActive {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.75rem;
+  background: var(--color-card);
+  color: var(--color-steel);
+  border: 1px solid var(--color-card-border);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.stage .button:hover {
+  color: var(--color-white);
+  border-color: var(--color-chrome);
+}
+
+.stage .button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stage .buttonActive {
+  background: var(--color-white);
+  color: var(--color-black);
+  border-color: var(--color-white);
+}
+
+.stage .button:focus-visible,
+.stage .buttonActive:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.stage .swatch,
+.stage .swatchActive {
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  cursor: pointer;
+}
+
+.stage .swatchActive {
+  border-color: var(--color-white);
+}
+
+.stage .swatch:focus-visible,
+.stage .swatchActive:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.timecode {
+  font-family: var(--font-heading), monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+  padding: 0 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .stage .button,
+  .stage .buttonActive,
+  .stage .swatch,
+  .stage .swatchActive {
+    min-height: 36px;
+    min-width: 36px;
+    font-size: 0.8rem;
+  }
+}

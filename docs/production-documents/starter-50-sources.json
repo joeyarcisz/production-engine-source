@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "d0522",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-creative-brief.md",
+      "sha256": "4fa57cf158f5083e921f4aa568cc5351ccdbd93c428c58f38831948e19c60bbf"
+    },
+    {
+      "id": "d0540",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-script-breakdown.md",
+      "sha256": "ddca28f2de7a3de68ebedfd0fdc96c95fd675b4a873874a8060687ed8100998d"
+    },
+    {
+      "id": "d0048",
+      "filename": "PRODUCTION_DOCUMENTS__PRODUCTION_OPERATIONS__GLM_Storyboard_Template.md",
+      "sha256": "61676e94bbb9b174cd8c366d82080060104dccbcfeaecc21abbc671b2afb7398"
+    },
+    {
+      "id": "d0585",
+      "filename": "PRODUCTION_DOCUMENTS__production-shot-list.md",
+      "sha256": "68cc78eba1d94a0e9aa092c3dedb047697b89749f5dd1d9d60904da5c9808f19"
+    },
+    {
+      "id": "d0536",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-production-calendar.md",
+      "sha256": "3a8458cb122ec45a82d936a89bb1e97ce8b32d5507bb2b481b221f3837fb38d3"
+    },
+    {
+      "id": "d0539",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-production-schedule.md",
+      "sha256": "e29fa6cf0d05f2d4acfca8e4819cfa4998706f57d865f94eee332b186a035dc6"
+    },
+    {
+      "id": "d0538",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-production-meeting-agenda.md",
+      "sha256": "bb71dbc022069e4f3ea21ee0a4a626ffca9d484201b381df6558610575b62959"
+    },
+    {
+      "id": "d0544",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-travel-memo.md",
+      "sha256": "321501c7f2240d21742797b1c34a9d76ea3fc96eb3041f66d146cda07f2f19e3"
+    },
+    {
+      "id": "d0006",
+      "filename": "PRODUCTION_DOCUMENTS__CLIENT_EXPERIENCE__GLM_Client_Onboarding_Packet.md",
+      "sha256": "e6700feee38e42a106f0bd11cf6ccd00f071455fca8edb5a29f9d6809ac77830"
+    },
+    {
+      "id": "d0403",
+      "filename": "PRODUCTION_DOCUMENTS__legal-production-agreement.md",
+      "sha256": "af1ba645aaaf0a43a1888fdac88494b975034702bb8a95a8c32fc9bbd7402a81"
+    },
+    {
+      "id": "d0405",
+      "filename": "PRODUCTION_DOCUMENTS__legal-scope-of-work.md",
+      "sha256": "e094e8c48384e71c54e603c213077034750251cf4f20d22b0565d42e7e7d0502"
+    },
+    {
+      "id": "d0389",
+      "filename": "PRODUCTION_DOCUMENTS__legal-change-order.md",
+      "sha256": "2a0c5d0f81f31a87670684a511da3a860e5aa6bc1e5d614f1381b288c2e00068"
+    },
+    {
+      "id": "d0400",
+      "filename": "PRODUCTION_DOCUMENTS__legal-nda.md",
+      "sha256": "3926bdc6e621ed1f6dce12b08ef93d187fd7f3857b817f7655685859245e5ad8"
+    },
+    {
+      "id": "d0044",
+      "filename": "PRODUCTION_DOCUMENTS__PRODUCTION_OPERATIONS__GLM_Production_Budget_Template.md",
+      "sha256": "783d1233997aaf9c721a0902afe51ac1251f4ccc7e6eff94cd756086e4f4a6c0"
+    },
+    {
+      "id": "d0276",
+      "filename": "PRODUCTION_DOCUMENTS__financial-purchase-order.md",
+      "sha256": "d07a334769fb572329dea4c22b4522b6ce5e18c6d862fbc1886c11315d9f647d"
+    },
+    {
+      "id": "d0282",
+      "filename": "PRODUCTION_DOCUMENTS__financial-vendor-invoice-tracking.md",
+      "sha256": "089e8a0f5c6d4102ebcb0feb44fefab94c44f8570e2dd05f16f477eddcc85fd3"
+    },
+    {
+      "id": "d0262",
+      "filename": "PRODUCTION_DOCUMENTS__financial-hot-cost-report.md",
+      "sha256": "a74d4e59bd1671167f75ba033ce2e233f8ef1ab56c0147a63baf7c7baebfed96"
+    },
+    {
+      "id": "d0267",
+      "filename": "PRODUCTION_DOCUMENTS__financial-mileage-log.md",
+      "sha256": "374d29d833150d4d41aed5eba7fb4e51b71072cc45e4aaff595cf0b0578f6e62"
+    },
+    {
+      "id": "d0284",
+      "filename": "PRODUCTION_DOCUMENTS__financial-wrap-budget.md",
+      "sha256": "a63369e942fa4f9438b35812edc8251495b1f278909b8a279229f2fbd1f68daf"
+    },
+    {
+      "id": "d0524",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-crew-list-contact-sheet.md",
+      "sha256": "515ac665adab372d5b60fe8d0db14e25f0217b0690c080a40b0297c6153d1c52"
+    },
+    {
+      "id": "d0240",
+      "filename": "PRODUCTION_DOCUMENTS__field-spec-crew-deal-memo.md",
+      "sha256": "20ac1bd9e592a6c906b0bcd35131639161eb5be3d29efb141e334ad1c3f4a4a4"
+    },
+    {
+      "id": "d0395",
+      "filename": "PRODUCTION_DOCUMENTS__legal-independent-contractor-agreement.md",
+      "sha256": "555f471522176ea5a99254f0e9d645dda0e4872514cf17929aa3a85ba85adbe6"
+    },
+    {
+      "id": "d0590",
+      "filename": "PRODUCTION_DOCUMENTS__production-timesheet-timecard.md",
+      "sha256": "a66c0da1fa3b06f4b7d7318d25a4032737f10dad4c66b9bc8c228e7eb8bcfe1d"
+    },
+    {
+      "id": "d0165",
+      "filename": "PRODUCTION_DOCUMENTS__crew-emergency-contact-sheet.md",
+      "sha256": "b5356b6f398cfac021846bfbed2b994fba34bb47006404e14ce716341dd781f8"
+    },
+    {
+      "id": "d0407",
+      "filename": "PRODUCTION_DOCUMENTS__legal-talent-release.md",
+      "sha256": "5614d5cfa6576be8dc657205c1dc1ccaa3459e796da25e7639e1fefbb9388acc"
+    },
+    {
+      "id": "d0783",
+      "filename": "PRODUCTION_DOCUMENTS__talent-minor-guardian-release.md",
+      "sha256": "e8fa65b8e6d5280aa42b652b43cb88eabeb08a360ed0070bb035519c46169ac2"
+    },
+    {
+      "id": "d0422",
+      "filename": "PRODUCTION_DOCUMENTS__music-clearance-summary.md",
+      "sha256": "ca1bdfed4b3b8f47ee3f49f7843af1ad91a7f1c9cdf50b6622056bafbaa4a07b"
+    },
+    {
+      "id": "d0532",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-location-scout-report.md",
+      "sha256": "c578bf103b95151758b9c6fa1bad0167719ab71a512d52236fa5e99d5eb0ce8b"
+    },
+    {
+      "id": "d0398",
+      "filename": "PRODUCTION_DOCUMENTS__legal-location-release.md",
+      "sha256": "ff2dc8de6a642d7fa0bd28075b7d1d1f54e41d0f966ac5ba39e530f06425315d"
+    },
+    {
+      "id": "d0338",
+      "filename": "PRODUCTION_DOCUMENTS__insurance-certificate-of-insurance.md",
+      "sha256": "06f61c458f39e8f54c2f2607765b7d0213206ff283aa5de5a98316479f346ec4"
+    },
+    {
+      "id": "d0046",
+      "filename": "PRODUCTION_DOCUMENTS__PRODUCTION_OPERATIONS__GLM_Safety_Briefing_Checklist.md",
+      "sha256": "402cbca862ceb433288f58fce749e69e9358be882bec74f25c6fc9327e105b3d"
+    },
+    {
+      "id": "d0671",
+      "filename": "PRODUCTION_DOCUMENTS__safety-incident-report.md",
+      "sha256": "cb52d3a7cfe7c8746c4be88fabcfe90691c497227797ab036eee5e7950f91b6c"
+    },
+    {
+      "id": "d0041",
+      "filename": "PRODUCTION_DOCUMENTS__PRODUCTION_OPERATIONS__GLM_Gear_Checklist.md",
+      "sha256": "0220ef581212b0c89c5dbb24802dbd59cf8240cdda4cf30ff9682bce6d2dca5a"
+    },
+    {
+      "id": "d0529",
+      "filename": "PRODUCTION_DOCUMENTS__preproduction-equipment-rental-agreement.md",
+      "sha256": "5b684e78558f0317f5cdf347445dec06efa376adfba9ad67057f90672c67be05"
+    },
+    {
+      "id": "d0218",
+      "filename": "PRODUCTION_DOCUMENTS__equipment-condition-report.md",
+      "sha256": "4252bdf6e2e224d1ef84e2384301d8a68996a8b572ea77477c49a84c11f472de"
+    },
+    {
+      "id": "d0551",
+      "filename": "PRODUCTION_DOCUMENTS__production-call-sheet.md",
+      "sha256": "9c12a2691929b1c88d982b1283fb0a52ebe5116ea27a55fb984225000950d8bb"
+    },
+    {
+      "id": "d0559",
+      "filename": "PRODUCTION_DOCUMENTS__production-daily-production-report.md",
+      "sha256": "d80fd8347050b05c0b6068fc70adffa5d84e9b22aa00cab924f9d4f55691b26d"
+    },
+    {
+      "id": "d0552",
+      "filename": "PRODUCTION_DOCUMENTS__production-camera-report.md",
+      "sha256": "6362059ff3df5ef11f53a800ebd9f468c2816b0a0aa2fcf9f7b7e229316407d9"
+    },
+    {
+      "id": "d0586",
+      "filename": "PRODUCTION_DOCUMENTS__production-sound-report.md",
+      "sha256": "6a01919084355a8f97b22d4b40a1ccabc6b215fb331eebc4949498330ee5c368"
+    },
+    {
+      "id": "d0562",
+      "filename": "PRODUCTION_DOCUMENTS__production-dit-report.md",
+      "sha256": "3353c34a6886490b3c330a760c5effb9252f360f7466a7b613338756ef02fd3d"
+    },
+    {
+      "id": "d0560",
+      "filename": "PRODUCTION_DOCUMENTS__production-daily-wrap-checklist.md",
+      "sha256": "f6c5eac218456b70e3678bbb92f1ee509bd6192a23e885fe0ce2eade4edba856"
+    },
+    {
+      "id": "d0576",
+      "filename": "PRODUCTION_DOCUMENTS__production-post-handoff-memo.md",
+      "sha256": "f08d9af211b5aff41d8d0fb6ef2cd29cd47991303593670e77c5407fe8259809"
+    },
+    {
+      "id": "d0468",
+      "filename": "PRODUCTION_DOCUMENTS__post-editorial-client-feedback-tracking.md",
+      "sha256": "48e477b9e2f7771b626df9befabe456d9f7928dba0f3225538043a2adf074fd3"
+    },
+    {
+      "id": "d0473",
+      "filename": "PRODUCTION_DOCUMENTS__post-editorial-revision-round-log.md",
+      "sha256": "719f38b1dd12fe5f1da4b0a6c9f6832ae1d45b49e614de937b83e6090052bf29"
+    },
+    {
+      "id": "d0472",
+      "filename": "PRODUCTION_DOCUMENTS__post-editorial-picture-lock-memo.md",
+      "sha256": "88f8947849022bee7d29d145fbbbffdefef9f8a948efbe882a20fcdbef113d3f"
+    },
+    {
+      "id": "d0193",
+      "filename": "PRODUCTION_DOCUMENTS__delivery-versioning-matrix.md",
+      "sha256": "a7639602e6fc3a1042f83d04744da8f19c697ea33766b86a216b7d224c9f8aa3"
+    },
+    {
+      "id": "d0478",
+      "filename": "PRODUCTION_DOCUMENTS__post-finishing-qc-report.md",
+      "sha256": "6949a4c059354a573a7c4b885c1853e34d98c5edc69c3850aa95bce86d7eb2f7"
+    },
+    {
+      "id": "d0185",
+      "filename": "PRODUCTION_DOCUMENTS__delivery-master-checklist.md",
+      "sha256": "3233144a2c24c7e7effb0c2384c9191ae2f2f24688045144b8ce6548b7477611"
+    },
+    {
+      "id": "d0180",
+      "filename": "PRODUCTION_DOCUMENTS__delivery-distribution-log.md",
+      "sha256": "aaa82df8dcd1dc40f5c5d4ab3923c57c5de680aa8cbda2fecb2a9d2183b23e4c"
+    },
+    {
+      "id": "d0072",
+      "filename": "PRODUCTION_DOCUMENTS__archive-project-manifest.md",
+      "sha256": "86ee88e688f7ad84184eb6cde71748c252e23f123e093cc39b33dfd2727acb49"
+    }
+  ]
+}

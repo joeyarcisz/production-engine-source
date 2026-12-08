@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # One grouped PR per ecosystem per month. Separate weekly PRs each ran the
+  # full CI suite (about 50 job-minutes) and most were closed unmerged.
+  # Vulnerability alerts still arrive as soon as they are found.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      npm:
+        patterns:
+          - "*"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns:
+          - "*"

@@ -1,0 +1,174 @@
+.room {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-card-border);
+  background: var(--color-black);
+  flex: 0 0 auto;
+}
+
+.title {
+  font-family: var(--font-heading, inherit);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.versions {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.versionButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  border: 1px solid var(--color-card-border);
+  background: transparent;
+  color: var(--color-steel);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.versionButton[aria-pressed="true"] {
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+
+.versionLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.versionCaption {
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+
+.headerSlot {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.stageColumn {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.notesColumn {
+  flex: 0 0 380px;
+  width: 380px;
+  min-height: 0;
+  /* The notes component scrolls its own list and pins the composer under it.
+     Scrolling here instead would carry the composer away with the list. */
+  display: flex;
+  overflow: hidden;
+  background: #fffaf2;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.statusBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+.statusTitle {
+  font-family: var(--font-heading, inherit);
+  font-size: 1.1rem;
+  color: var(--color-white);
+}
+
+.statusDetail {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.retryButton {
+  border: 1px solid var(--color-card-border);
+  background: transparent;
+  color: var(--color-white);
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+@media (max-width: 900px) {
+  .body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .stageColumn {
+    flex: 0 0 auto;
+  }
+
+  .notesColumn {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}
+
+@media (max-width: 899px) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .title {
+    flex: 1 1 100%;
+  }
+
+  .headerSlot {
+    margin-left: 0;
+  }
+}
+
+/* Side by side, the room is as tall as the window allows, so the notes list
+   scrolls on its own and the picture never leaves the screen while reading.
+   The host page sets --review-room-height when it has chrome above the room. */
+@media (min-width: 900px) {
+  .room {
+    height: var(--review-room-height, calc(100dvh - 3rem));
+    min-height: 32rem;
+  }
+
+  .stageColumn {
+    overflow-y: auto;
+  }
+}

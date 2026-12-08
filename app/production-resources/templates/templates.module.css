@@ -1,0 +1,134 @@
+/* Same rhythm as the handbook article body: clear air under the header,
+   then each section opened by a hairline rule. */
+.body {
+  display: grid;
+  gap: 64px;
+  padding-top: clamp(56px, 7vw, 88px);
+  padding-bottom: 64px;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.meta {
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+.section {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  scroll-margin-top: 24px;
+  padding-top: 40px;
+  border-top: 1px solid var(--rule);
+}
+
+.sectionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 28px 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionName {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+}
+
+.fieldList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.fieldList li::marker,
+.steps li::marker {
+  color: var(--iron);
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.note {
+  max-width: 68ch;
+  margin: 0;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.faqList {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aside {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.asideTitle {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.asideBody {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.workbenchWrap {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+:global(.admin-paper).workbench {
+  min-height: 0;
+  background: #fffaf2;
+  border: 1px solid #d8cdbb;
+  border-radius: 6px;
+  padding: 20px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.workbench table {
+  max-width: 100%;
+}
+
+.workbenchActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

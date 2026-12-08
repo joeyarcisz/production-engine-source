@@ -1,0 +1,110 @@
+/* /demo and /demo/booked: the few pieces site.module.css does not have.
+   Tokens (--rule, --iron, --graphite, --ink) come from SitePage. */
+
+/* The paper sheet the cal.com calendar mounts in. */
+.embed {
+  position: relative;
+  margin-top: 48px;
+}
+
+/* Loading, blocked and no-script notes inside that sheet. */
+.panelNote {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 28px 32px 32px;
+}
+
+.panelNote > p {
+  max-width: 36em;
+}
+
+/* The space held for the calendar comes first in the sheet, so the loading
+   note is lifted to its top rather than left under 620px of empty paper. */
+.loading {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+/* A booked meeting's time and reference. */
+.details {
+  display: grid;
+  gap: 16px;
+  max-width: 44em;
+  margin: 40px 0 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 24px;
+}
+
+.detailLabel {
+  font-size: 15px;
+  color: var(--iron);
+}
+
+.detailValue {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.detailNote {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.reference {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+}
+
+/* The briefing's right-hand column. */
+.prose {
+  max-width: 36em;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--graphite);
+}
+
+.actionNote {
+  font-size: 15px;
+  color: var(--iron);
+}
+
+.stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack > li {
+  padding: 24px 0 26px;
+  border-top: 1px solid var(--rule);
+}
+
+.stack > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 640px) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panelNote {
+    padding: 24px 20px;
+  }
+}

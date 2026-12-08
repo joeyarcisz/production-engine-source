@@ -1,0 +1,477 @@
+/* /developers: a sidebar beside one readable column, on the public paper
+   system. Colors and type come from the .page tokens in
+   components/marketing/site.module.css. */
+
+.shell {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 72px;
+  align-items: start;
+  padding-top: clamp(40px, 5vw, 72px);
+  padding-bottom: clamp(96px, 10vw, 136px);
+}
+
+/* ─── Sidebar ─────────────────────────────────────────── */
+
+.sidebar {
+  position: sticky;
+  top: 24px;
+}
+
+.sidebarLabel {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--iron);
+}
+
+.sidebarList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--rule);
+}
+
+.sidebarLink {
+  display: block;
+  margin-left: -1px;
+  padding: 6px 0 6px 16px;
+  border-left: 1px solid transparent;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--iron);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.sidebarLink:hover {
+  color: var(--ink);
+}
+
+.sidebarLink[aria-current="page"] {
+  border-left-color: var(--ink);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* A second group (REST API) under the first. */
+.sidebarList + .sidebarLabel {
+  margin-top: 28px;
+}
+
+/* ─── Article ─────────────────────────────────────────── */
+
+.article {
+  max-width: 46em;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--iron);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(38px, 4.2vw, 56px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 36em;
+  margin: 20px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.body {
+  display: grid;
+  gap: 56px;
+  margin-top: clamp(40px, 5vw, 56px);
+  padding-top: clamp(32px, 4vw, 48px);
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--graphite);
+}
+
+.section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+
+.section p,
+.section ul,
+.section ol {
+  margin: 0;
+}
+
+.section ul,
+.section ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.25em;
+}
+
+.section li::marker {
+  color: var(--iron);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(26px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.subTitle {
+  margin: 12px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  scroll-margin-top: 24px;
+}
+
+.body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(10, 10, 10, 0.3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.body a:hover {
+  text-decoration-color: currentColor;
+}
+
+.body code,
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+}
+
+.body :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(10, 10, 10, 0.05);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 2px solid var(--rule-strong);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+/* ─── Code ────────────────────────────────────────────── */
+
+.code {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--sheet-border);
+  border-radius: 8px;
+  background: var(--sheet);
+}
+
+.codeLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--sheet-rule);
+  font-size: 12px;
+  color: var(--iron);
+}
+
+.copy {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: var(--iron);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.copy:hover {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.pre {
+  margin: 0;
+  padding: 14px 16px 16px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+  tab-size: 2;
+}
+
+.pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+/* ─── Tables ──────────────────────────────────────────── */
+
+.tableWrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.table th,
+.table td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.table thead th {
+  border-bottom-color: var(--rule-strong);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--iron);
+}
+
+.table tbody th {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.table tr > :last-child {
+  padding-right: 0;
+}
+
+/* ─── Index rows ──────────────────────────────────────── */
+
+.index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.index li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.indexLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 24px;
+  padding: 18px 0 20px;
+  text-decoration: none !important;
+}
+
+.indexTitle {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.indexDek {
+  grid-column: 1;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.indexArrow {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--iron);
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.indexLink:hover .indexTitle {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.indexLink:hover .indexArrow {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* ─── Tool reference ──────────────────────────────────── */
+
+.tool {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 24px;
+}
+
+.toolHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.toolName {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.toolIndex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+/* ─── Responsive ──────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .sidebar {
+    position: static;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* The article's own kicker already says Developers. */
+  .sidebarLabel {
+    display: none;
+  }
+
+  /* The second group keeps its label so its links do not read as the first's. */
+  .sidebarList + .sidebarLabel {
+    display: block;
+    margin: 16px 0 6px;
+  }
+
+  .sidebarList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    border-left: 0;
+  }
+
+  .sidebarLink {
+    margin-left: 0;
+    padding: 4px 0;
+    border-left: 0;
+    border-bottom: 1px solid transparent;
+  }
+
+  .sidebarLink[aria-current="page"] {
+    border-bottom-color: var(--ink);
+  }
+}
+
+@media (max-width: 640px) {
+  .body {
+    gap: 44px;
+  }
+
+  /* Tables restack: one block per row, each cell under its column name.
+     The header row stays for screen readers. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody,
+  .table tbody tr,
+  .table tbody th,
+  .table tbody td {
+    display: block;
+  }
+
+  .table tbody tr {
+    padding: 14px 0 16px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .table tbody th,
+  .table tbody td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .table tbody td {
+    margin-top: 8px;
+  }
+
+  .table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--iron);
+  }
+
+  .pre {
+    font-size: 12px;
+  }
+}
+
+/* One endpoint on /developers/rest/endpoints: a grid item of its section, so
+   it must allow shrinking or a wide code sample widens the page on phones. */
+.endpoint {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  scroll-margin-top: 24px;
+}

@@ -1,0 +1,18 @@
+{
+  "name": "production-engine",
+  "version": "0.3.0",
+  "description": "Ask Claude about your productions: what's shooting this week, job health, shoot days, crew paperwork, budgets, deliverables, who owes what and your bid pipeline. With your approval, Claude can also price a new job from a description.",
+  "author": {
+    "name": "Joey Arcisz",
+    "email": "joey@gearedlikeamachine.com"
+  },
+  "homepage": "https://production-engine.com",
+  "keywords": [
+    "production",
+    "video",
+    "call sheet",
+    "budget",
+    "estimate",
+    "mcp"
+  ]
+}

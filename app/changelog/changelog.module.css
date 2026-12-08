@@ -1,0 +1,47 @@
+/* /changelog: dated entries on hairline rules, newest first. Tokens come
+   from the shared site.module.css. */
+
+.log {
+  max-width: 54em;
+  margin: clamp(56px, 7vw, 88px) 0 0;
+  padding: 0 0 clamp(96px, 10vw, 136px);
+  list-style: none;
+}
+
+/* The month sits on the title's baseline, in a column of its own. */
+.entry {
+  display: grid;
+  grid-template-columns: 10em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 48px;
+  padding: 32px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.date {
+  font-size: 15px;
+  color: var(--iron);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(24px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.body {
+  max-width: 36em;
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--graphite);
+}
+
+@media (max-width: 640px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 0;
+  }
+}

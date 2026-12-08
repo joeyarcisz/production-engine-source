@@ -1,0 +1,349 @@
+/* The calculators sit in the handbook's paper frame (handbook.module.css);
+   this file adds only the working panel: fields, rows and the result. */
+
+.privacy {
+  max-width: 68ch;
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.panel {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 20px 24px;
+  align-items: start;
+  min-width: 0;
+}
+
+.ruleBlock {
+  display: grid;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.ruleBlock > div:first-child {
+  max-width: 68ch;
+}
+
+.money {
+  position: relative;
+  display: block;
+}
+
+.money::before {
+  content: "$";
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  font-size: 16px;
+  color: var(--iron);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.money input {
+  padding-left: 28px;
+}
+
+.fieldError {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8a2b1d;
+}
+
+.rows {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  gap: 12px 16px;
+  align-items: end;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rowLegend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--graphite);
+}
+
+.mealRow {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.crewRow {
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(96px, auto) auto;
+}
+
+.positionCell {
+  min-width: 0;
+}
+
+.subtotal {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-height: 48px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.subtotalLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--graphite);
+}
+
+.removeButton {
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--graphite);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.result {
+  display: grid;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.prompt {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.total {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 500;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.totalLabel {
+  font-family: var(--body, inherit);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--graphite);
+}
+
+.resultLine {
+  max-width: 68ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  padding-bottom: 8px;
+  font-size: 13px;
+  text-align: left;
+  color: var(--iron);
+}
+
+.table th,
+.table td {
+  padding: 10px 12px 10px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--graphite);
+}
+
+.table tbody th {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.table td {
+  color: var(--graphite);
+}
+
+.table .num {
+  text-align: right;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.summary dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--graphite);
+}
+
+.summary dd {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.notes {
+  display: grid;
+  gap: 6px;
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--graphite);
+}
+
+.notes li::marker {
+  color: var(--iron);
+}
+
+.sections {
+  margin-top: 72px;
+}
+
+.moreList {
+  margin-top: 24px;
+}
+
+/* At phone width a table marked .stack drops its header row (kept for screen
+   readers) and shows each row as a block: the row name on top, then each cell
+   under the name of its column, two to a line. */
+@media (max-width: 560px) {
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stack tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 14px 0 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stack tbody th,
+  .stack tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .stack tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .stack .num {
+    text-align: left;
+  }
+
+  .stack tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13px;
+    color: var(--iron);
+  }
+}
+
+@media (max-width: 720px) {
+  .crewRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .positionCell {
+    grid-column: 1 / -1;
+  }
+
+  .mealRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mealRow .removeButton,
+  .crewRow .removeButton {
+    justify-self: start;
+  }
+}

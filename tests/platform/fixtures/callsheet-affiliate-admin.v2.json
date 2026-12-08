@@ -1,0 +1,219 @@
+{
+  "contractVersion": "callsheet-affiliate-admin.v2",
+  "requests": {
+    "createInvitation": {
+      "ownerLabel": "Synthetic Camera Creator"
+    },
+    "acceptInvitation": {
+      "action": "accept",
+      "token": "synthetic-raw-invitation-token-0001",
+      "creatorName": "Casey Camera",
+      "email": "casey@example.test",
+      "channelUrl": "https://standardstoryco.com/affiliate-fixture",
+      "termsVersion": "2026-07-31-native-1",
+      "termsAccepted": true,
+      "disclosureAccepted": true
+    },
+    "taxReview": {
+      "taxYear": 2026,
+      "status": "READY",
+      "confirmation": "I CONFIRM THE CURRENT STRIPE TAX RECORD WAS REVIEWED"
+    },
+    "payoutPreview": {},
+    "submitTransfer": {
+      "action": "submit",
+      "payoutPreviewId": "payout-preview-0001",
+      "expectedAmountCents": 2100,
+      "confirmation": "TRANSFER 2100 USD TO STRIPE"
+    },
+    "retryTransfer": {
+      "action": "retry",
+      "transferId": "native-transfer-0001",
+      "expectedAmountCents": 2100,
+      "confirmation": "TRANSFER 2100 USD TO STRIPE"
+    }
+  },
+  "responses": {
+    "ledger": {
+      "contractVersion": "callsheet-affiliate-admin.v2",
+      "activation": {
+        "invitationsActive": true,
+        "payoutsActive": true,
+        "invitationBlockerCode": null,
+        "payoutBlockerCode": null
+      },
+      "slots": {
+        "available": 8,
+        "reserved": 1,
+        "assigned": 1,
+        "disabled": 0,
+        "limit": 10
+      },
+      "invitations": [
+        {
+          "id": "invitation-active",
+          "ownerLabel": "Synthetic Camera Creator",
+          "status": "ACTIVE",
+          "createdAt": "2026-07-31T12:00:00.000Z",
+          "expiresAt": "2026-08-30T12:00:00.000Z",
+          "revokedAt": null,
+          "acceptedAt": "2026-07-31T12:05:00.000Z",
+          "applicant": {
+            "name": "Casey Camera",
+            "channelUrl": "https://standardstoryco.com/affiliate-fixture"
+          },
+          "creator": {
+            "name": "Casey Camera",
+            "channelUrl": "https://standardstoryco.com/affiliate-fixture",
+            "shareUrl": "https://callsheet.production-engine.com/partners/casey-camera",
+            "redemptionCode": "CASEYCAMERA2026",
+            "redemptionUrl": "https://apps.apple.com/redeem?ctx=offercodes&id=6790024107&code=CASEYCAMERA2026",
+            "bindings": {
+              "appleSlot": true,
+              "offerMapping": true,
+              "portalAccess": true
+            },
+            "apple": {
+              "status": "VERIFIED",
+              "blocker": null
+            },
+            "earnings": {
+              "currency": "USD",
+              "pendingVerificationCents": 0,
+              "earnedCents": 2100,
+              "reversedCents": 0,
+              "pendingNet30Cents": 0,
+              "availableCents": 2100,
+              "reservedCents": 0,
+              "transferredToStripeCents": 0,
+              "negativeCarryForwardCents": 0
+            },
+            "stripe": {
+              "status": "READY",
+              "blocker": null
+            },
+            "taxReview": {
+              "status": "READY",
+              "year": 2026,
+              "reviewedAt": "2026-08-31T00:05:00.000Z"
+            },
+            "payout": {
+              "preview": {
+                "id": "payout-preview-0001",
+                "amountCents": 2100,
+                "currency": "USD",
+                "eligibleThrough": "2026-08-31T00:05:00.000Z",
+                "expiresAt": "2026-08-31T00:15:00.000Z"
+              },
+              "latestTransfer": null
+            }
+          },
+          "actionBlockers": []
+        }
+      ]
+    },
+    "created": {
+      "contractVersion": "callsheet-affiliate-admin.v2",
+      "kind": "created",
+      "invitation": {
+        "id": "invitation-pending",
+        "ownerLabel": "Synthetic Camera Creator",
+        "status": "PENDING",
+        "createdAt": "2026-07-31T12:00:00.000Z",
+        "expiresAt": "2026-08-30T12:00:00.000Z",
+        "revokedAt": null,
+        "acceptedAt": null,
+        "applicant": null,
+        "creator": null,
+        "actionBlockers": [
+          "INVITATION_NOT_ACTIVE"
+        ]
+      },
+      "inviteUrl": "https://callsheet.production-engine.com/partners/join#invite=synthetic-raw-invitation-token-0001"
+    },
+    "createReplay": {
+      "contractVersion": "callsheet-affiliate-admin.v2",
+      "kind": "already_created",
+      "invitation": {
+        "id": "invitation-pending",
+        "ownerLabel": "Synthetic Camera Creator",
+        "status": "PENDING",
+        "createdAt": "2026-07-31T12:00:00.000Z",
+        "expiresAt": "2026-08-30T12:00:00.000Z",
+        "revokedAt": null,
+        "acceptedAt": null,
+        "applicant": null,
+        "creator": null,
+        "actionBlockers": [
+          "INVITATION_NOT_ACTIVE"
+        ]
+      }
+    },
+    "publicInspect": {
+      "contractVersion": "callsheet-affiliate-admin.v2",
+      "status": "PENDING",
+      "program": {
+        "commissionCents": 2100,
+        "commissionTrigger": "FIRST_PAID_ANNUAL",
+        "trialCommissionCents": 0,
+        "genericLinkCommissionCents": 0,
+        "refundRule": "REVERSES_RELATED_COMMISSION",
+        "termsVersion": "2026-07-31-native-1",
+        "termsUrl": "https://callsheet.production-engine.com/partners/terms"
+      },
+      "creator": null
+    },
+    "publicAccept": {
+      "contractVersion": "callsheet-affiliate-admin.v2",
+      "status": "ACTIVE",
+      "program": {
+        "commissionCents": 2100,
+        "commissionTrigger": "FIRST_PAID_ANNUAL",
+        "trialCommissionCents": 0,
+        "genericLinkCommissionCents": 0,
+        "refundRule": "REVERSES_RELATED_COMMISSION",
+        "termsVersion": "2026-07-31-native-1",
+        "termsUrl": "https://callsheet.production-engine.com/partners/terms"
+      },
+      "creator": {
+        "name": "Casey Camera",
+        "channelUrl": "https://standardstoryco.com/affiliate-fixture",
+        "shareUrl": "https://callsheet.production-engine.com/partners/casey-camera",
+        "redemptionCode": "CASEYCAMERA2026",
+        "redemptionUrl": "https://apps.apple.com/redeem?ctx=offercodes&id=6790024107&code=CASEYCAMERA2026"
+      },
+      "portalUrl": "https://callsheet.production-engine.com/partners/join#portal=synthetic-raw-portal-token-0001"
+    },
+    "portal": {
+      "contractVersion": "callsheet-affiliate-admin.v2",
+      "status": "ACTIVE",
+      "creator": {
+        "name": "Casey Camera",
+        "channelUrl": "https://standardstoryco.com/affiliate-fixture",
+        "shareUrl": "https://callsheet.production-engine.com/partners/casey-camera",
+        "redemptionCode": "CASEYCAMERA2026",
+        "redemptionUrl": "https://apps.apple.com/redeem?ctx=offercodes&id=6790024107&code=CASEYCAMERA2026"
+      },
+      "earnings": {
+        "currency": "USD",
+        "pendingVerificationCents": 0,
+        "earnedCents": 2100,
+        "reversedCents": 0,
+        "pendingNet30Cents": 0,
+        "availableCents": 2100,
+        "reservedCents": 0,
+        "transferredToStripeCents": 0,
+        "negativeCarryForwardCents": 0
+      },
+      "apple": {
+        "status": "VERIFIED",
+        "blocker": null
+      },
+      "stripe": {
+        "status": "READY",
+        "blocker": null
+      },
+      "primaryAction": "COPY_CREATOR_LINK"
+    }
+  }
+}

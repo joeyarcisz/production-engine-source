@@ -1,0 +1,87 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run vercel-build && npm run indexnow:ping",
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then exit 1; else exit 0; fi",
+  "crons": [
+    {
+      "path": "/api/cron/trial-expiry",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/free-idle",
+      "schedule": "30 9 * * *"
+    },
+    {
+      "path": "/api/cron/w9-reminders",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron/signup-verify-reminders",
+      "schedule": "15 * * * *"
+    },
+    {
+      "path": "/api/cron/webhook-deliveries",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/quickbooks-read-sync",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/quickbooks-refresh",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/rights-lookahead",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/expire-holds",
+      "schedule": "30 7 * * *"
+    },
+    {
+      "path": "/api/cron/expire-estimates",
+      "schedule": "45 7 * * *"
+    },
+    {
+      "path": "/api/cron/qb-reconcile",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/billing-reconcile",
+      "schedule": "30 9 * * *"
+    },
+    {
+      "path": "/api/cron/yearly-renewal",
+      "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/cron/mcp-token-refresh",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/crew-liveness",
+      "schedule": "0 6 * * 0"
+    },
+    {
+      "path": "/api/cron/calendar-feeds",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/email-digest",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/plaid-sync",
+      "schedule": "0 */6 * * *"
+    },
+    {
+      "path": "/api/cron/google-sheets-sync",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/saturation-sync",
+      "schedule": "30 9 * * *"
+    }
+  ]
+}

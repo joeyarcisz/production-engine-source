@@ -1,0 +1,9 @@
+import assert from "node:assert/strict"; import test from "node:test";
+import { createQuickBooksOAuthState, decryptQuickBooksSecret, encryptQuickBooksSecret, peekQuickBooksOAuthTenant, verifyQuickBooksOAuthState } from "../../lib/quickbooks";
+import { centsToQuickBooks, quickBooksToCents } from "../../lib/quickbooks-sync";
+import { validateClientInvoicePayload } from "../../lib/quickbooks-validation";
+process.env.QUICKBOOKS_ENCRYPTION_KEY = "test-only-key-with-enough-entropy";
+test("OAuth state is signed, tenant/user bound, expiring, and tamper evident", () => { const now = Date.now(); const value = createQuickBooksOAuthState("tenant_a", "user_a", now); assert.equal(peekQuickBooksOAuthTenant(value.state), "tenant_a"); assert.deepEqual(verifyQuickBooksOAuthState(value.state, value.hash, now)?.userId, "user_a"); assert.equal(verifyQuickBooksOAuthState(`${value.state}x`, value.hash, now), null); assert.equal(verifyQuickBooksOAuthState(value.state, value.hash, now + 11 * 60_000), null); });
+test("QuickBooks secrets round trip without plaintext storage", () => { const encrypted = encryptQuickBooksSecret("refresh-secret"); assert.ok(!encrypted.includes("refresh-secret")); assert.equal(decryptQuickBooksSecret(encrypted), "refresh-secret"); });
+test("cents cross the QuickBooks decimal boundary exactly once", () => { assert.equal(centsToQuickBooks(12345), 123.45); assert.equal(quickBooksToCents(123.45), 12345); assert.throws(() => centsToQuickBooks(12.3)); });
+test("invoice validator rejects non-posting and fractional-cent lines", () => { const valid = { DocNumber: "INV-1", CustomerRef: { value: "1" }, Line: [{ DetailType: "SalesItemLineDetail", Amount: 10.25, SalesItemLineDetail: { ItemRef: { value: "2" } } }] }; assert.deepEqual(validateClientInvoicePayload(valid), { ok: true }); assert.equal(validateClientInvoicePayload({ ...valid, Line: [{ DetailType: "DescriptionOnly", Amount: 10.001 }] }).ok, false); });

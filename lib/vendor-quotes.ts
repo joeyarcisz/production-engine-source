@@ -1,0 +1,3 @@
+import { z } from "zod";
+export const quoteLineSchema = z.object({ description: z.string().trim().min(1).max(500), quantity: z.number().positive(), unitRateCents: z.number().int().nonnegative(), sortOrder: z.number().int().nonnegative().optional() });
+export function computeQuote(lines: z.infer<typeof quoteLineSchema>[], taxCents: number) { const normalized = lines.map((line, index) => ({ ...line, sortOrder: line.sortOrder ?? index, lineTotalCents: Math.round(line.quantity * line.unitRateCents) })); const subtotalCents = normalized.reduce((sum, line) => sum + line.lineTotalCents, 0); return { lines: normalized, subtotalCents, taxCents, totalCents: subtotalCents + taxCents }; }

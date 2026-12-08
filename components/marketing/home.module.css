@@ -1,0 +1,400 @@
+/* production-engine.com home page.
+   One quiet paper page: a headline, one example job, the four parts of the
+   product, a founder note, and a single closing action. Rajdhani is kept for
+   display lines only and set in sentence case; everything else is Inter.
+   The frame every public page shares (tokens, nav, buttons, the paper sheet,
+   the closing and the footer) lives in site.module.css. This file holds only
+   what the home page alone uses. */
+
+/* ─── Hero ────────────────────────────────────────────── */
+
+.hero {
+  padding-top: clamp(56px, 9vw, 128px);
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(52px, 7.6vw, 108px);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+.headline > span {
+  display: block;
+}
+
+.lead {
+  max-width: 33em;
+  margin: 32px 0 0;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.offer {
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--iron);
+}
+
+.offer a {
+  text-decoration: underline;
+  text-decoration-color: rgba(92, 84, 70, 0.4);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.offer a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* ─── Example job sheet ───────────────────────────────── */
+
+.sheetFigure {
+  margin: clamp(64px, 8vw, 112px) 0 0;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px 40px 28px;
+  border-bottom: 1px solid var(--sheet-rule);
+}
+
+.sheetKicker {
+  margin: 0;
+  font-size: 13px;
+  color: var(--iron);
+}
+
+.sheetTitle {
+  margin: 8px 0 0;
+  font-family: var(--head);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.sheetStatus {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--graphite);
+  white-space: nowrap;
+}
+
+.sheetStatus::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--positive);
+}
+
+.ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 88px 168px minmax(0, 1fr) auto;
+  grid-template-areas: "date event note amount";
+  align-items: baseline;
+  gap: 24px;
+  padding: 17px 40px;
+  border-bottom: 1px solid var(--sheet-rule);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.ledgerDate {
+  grid-area: date;
+  color: var(--iron);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ledgerEvent {
+  grid-area: event;
+  color: var(--ink);
+}
+
+.ledgerNote {
+  grid-area: note;
+  color: var(--iron);
+}
+
+.ledgerAmount {
+  grid-area: amount;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sheetFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 40px 32px;
+}
+
+.sheetTotals {
+  display: flex;
+  gap: 40px;
+  margin: 0;
+}
+
+.sheetTotals dt,
+.marginLabel {
+  font-size: 13px;
+  color: var(--iron);
+}
+
+.sheetTotals dd {
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.margin {
+  text-align: right;
+}
+
+.marginValue {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+  font-family: var(--head);
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.marginPercent {
+  font-family: var(--body);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--positive);
+}
+
+/* ─── Sections ────────────────────────────────────────── */
+
+.section {
+  padding-top: clamp(96px, 11vw, 152px);
+}
+
+.sectionTitle {
+  max-width: 14em;
+  margin: 0;
+  font-family: var(--head);
+  font-size: clamp(38px, 4.4vw, 60px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.sectionLead {
+  max-width: 34em;
+  margin: 24px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px;
+  margin: 72px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.stageName {
+  margin: 0;
+  font-family: var(--head);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stageBlurb {
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.stageLinks {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.stageLinks a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.stageLinks a:hover {
+  text-decoration-color: currentColor;
+}
+
+.stageAside {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--iron);
+}
+
+.stageAside a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(10, 10, 10, 0.2);
+  text-underline-offset: 4px;
+}
+
+.stageAside a:hover {
+  text-decoration-color: currentColor;
+}
+
+.sectionMore {
+  margin-top: 48px;
+}
+
+/* ─── Founder note ────────────────────────────────────── */
+
+.founder {
+  padding-top: 48px;
+  border-top: 1px solid var(--rule);
+}
+
+.founderLabel {
+  margin: 0;
+  font-size: 14px;
+  color: var(--iron);
+}
+
+.founderStatement {
+  max-width: 24em;
+  margin: 20px 0 0;
+  font-family: var(--head);
+  font-size: clamp(28px, 3.1vw, 42px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+/* ─── Responsive ──────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .sheetHead,
+  .sheetFoot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sheetFoot {
+    align-items: stretch;
+  }
+
+  .margin {
+    text-align: left;
+  }
+
+  .marginValue {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .headline > span {
+    display: inline;
+  }
+
+  .sheetHead {
+    padding: 24px 20px 20px;
+    gap: 16px;
+  }
+
+  .sheetTitle {
+    font-size: 26px;
+  }
+
+  .ledgerRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date date"
+      "event amount"
+      "note note";
+    gap: 2px 16px;
+    padding: 14px 20px;
+  }
+
+  .ledgerDate {
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  .ledgerNote {
+    font-size: 14px;
+  }
+
+  .sheetFoot {
+    padding: 24px 20px 24px;
+    gap: 20px;
+  }
+
+  .sheetTotals {
+    gap: 32px;
+  }
+
+  .marginValue {
+    font-size: 44px;
+  }
+
+  .stages {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 48px;
+  }
+}

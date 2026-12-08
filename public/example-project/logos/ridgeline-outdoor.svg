@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Ridgeline Outdoor (Example) logo">
+  <rect width="240" height="96" rx="10" fill="#EEF1EA"/>
+  <g transform="translate(16 26)">
+    <path d="M0 40 L15 16 L23 27 L34 6 L50 40 Z" fill="#3E5A34"/>
+    <path d="M30 14 L34 6 L38 14 L35 12 L32 15 Z" fill="#EEF1EA"/>
+    <path d="M0 40 L50 40" stroke="#7FA36B" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="76" y="47" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="1.5" fill="#26351F">RIDGELINE</text>
+  <text x="77" y="66" font-family="Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing="5.6" fill="#5E7F4E">OUTDOOR CO.</text>
+  <text x="228" y="88" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="7" letter-spacing="1.5" fill="#8A8A80">EXAMPLE</text>
+</svg>

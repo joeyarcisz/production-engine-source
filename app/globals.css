@@ -1,0 +1,2516 @@
+@import "tailwindcss";
+
+/* Production Engine theme tokens. The marketing landing (app/page.tsx) sets
+   its own paper palette via inline styles; these tokens back the dark legal
+   and brand-toolkit pages plus the Rajdhani / Inter font utilities. */
+@theme {
+  --color-black: #0a0a0a;
+  --color-navy: #1b1c1b;
+  --color-steel: #e0e0e0;
+  --color-chrome: #999999;
+  --color-muted: #949494;
+  --color-white: #ffffff;
+  --color-card: #0f0f0f;
+  --color-card-border: #303030;
+  --font-heading: var(--font-rajdhani);
+  --font-body: var(--font-inter);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-black);
+  color: var(--color-steel);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* WebKit can visually substitute today's date for an empty date control.
+   Keep empty persisted values visibly empty until the producer focuses them. */
+.admin-date-input[data-empty="true"]::-webkit-datetime-edit {
+  opacity: 0;
+}
+
+.admin-date-input[data-empty="true"]:focus::-webkit-datetime-edit {
+  opacity: 1;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Tenant app shell (Phase 2). Ported presentationally from the
+   donor .dashboard-* layout kit (components/admin/AdminShell) and
+   translated from Tailwind utilities to plain CSS on PE's theme
+   variables. Drives every surface under app/app/*. No Tailwind
+   utility classes are introduced; the shell is authored in the
+   same plain-CSS + CSS-variable idiom as the rest of PE.
+   ───────────────────────────────────────────────────────────── */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: 48px 1fr;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-black);
+  color: var(--color-steel);
+}
+
+/* Thin tenant-accent bar across the very top. --tenant-accent is set on
+   .app-shell from TenantConfig.primaryColor; custom properties inherit down
+   the DOM so the fixed bar resolves it even though it is position:fixed. */
+.app-shell-accent-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 100;
+  pointer-events: none;
+  background: var(--tenant-accent, transparent);
+}
+
+.app-shell-sidebar {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-card-border);
+  background: var(--color-black);
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell-topbar {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--color-card-border);
+  background: var(--color-black);
+}
+
+.app-shell-topbar-left,
+.app-shell-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/*
+  The pane is the containing block for anything absolutely positioned inside
+  it. Without that, an element like an sr-only label anchors to the page
+  itself at its spot deep in the scrolled content, the document grows past the
+  viewport, and a wheel that reaches the end of the pane scrolls the whole
+  shell up off the screen, leaving black below it.
+*/
+.app-shell-main {
+  position: relative;
+  grid-row: 2;
+  grid-column: 2;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding: 0;
+}
+
+/*
+  Animated scrolling is the motion people most often turn reduced motion on to
+  escape, because it moves the whole viewport rather than one element. This
+  container is the only place in the stylesheet that asks for it, and it asked
+  unconditionally. Jumping straight to the destination is the intended
+  fallback, not a degradation: the reader arrives at the same place.
+
+  `data-scroll-behavior="smooth"` on <html> in app/layout.tsx is NOT covered
+  here and is not a CSS property. It is the hint Next reads to decide how the
+  router scrolls between routes, so honouring the preference there means
+  reading the media query in JS and changing that attribute, not adding a
+  selector to this rule.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .app-shell-main {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+  Every project page sizes its shell to the pane, not the viewport. The pane is
+  already a viewport minus the top bar, so ProjectShell's min-h-screen floor
+  made every tab shorter than the pane scroll one top bar's height (48px, 52px
+  below 1024px) into empty paper. Here the pane is a column and the shell grows
+  to whatever the pane has left after anything above it (the trial notice), and
+  never shrinks, so a long tab still scrolls the pane and its sticky rows keep a
+  containing block as tall as the page. Not height: 100%, which would ignore
+  the trial notice. min-h-screen stays on the component as its floor anywhere
+  outside this pane; these rules are unlayered, so they outrank that utility.
+*/
+.app-shell-main:has(> .project-shell) {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell-main:has(> .project-shell) > .project-shell {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+/*
+  A project page that fills the pane instead of scrolling it (the Board). The
+  shell also shrinks to exactly what the pane has left, its <main> takes what
+  the sticky rows leave, and a page whose root carries `.project-shell-fill`
+  stretches into <main> as its only grid item and scrolls inside itself. The
+  longer selector outranks the rule above whatever the source order.
+
+  <main> needs its own min-height 0. Safari takes a flex item's automatic
+  minimum from its content, and the Board root's `.admin-paper` min-height: 100%
+  resolved there to about the whole pane, so <main> overflowed the shell by the
+  height of the sticky rows (194px at 1280x800). Chrome ignored it.
+*/
+.app-shell-main:has(> .project-shell > main > .project-shell-fill) > .project-shell {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.app-shell-main:has(> .project-shell > main > .project-shell-fill) > .project-shell > main {
+  min-height: 0;
+}
+
+/*
+  Walkthroughs on project pages. The dock sits fixed in the bottom right, where
+  the binder keeps its divider tabs. On desktop the whole dock (button, welcome
+  card and walkthrough list) moves left of the 190px rail margin, so it never
+  covers a tab. On tablets the phone footer tabs run along the bottom, so the
+  dock rides above them (60px, the footer's reserve).
+*/
+@media (min-width: 1024px) {
+  body:has(.project-shell) [data-walkthrough-dock] {
+    right: calc(1rem + 190px);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  body:has(.project-shell) [data-walkthrough-dock] {
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* The binder index (desktop Contents, tablet divider stack) opens in the same
+   corner, so the dock steps aside until it closes. */
+body:has([data-binder-index]) [data-walkthrough-dock] {
+  display: none;
+}
+
+.app-content {
+  max-width: 760px;
+}
+
+/* Brand block (logo + company name), shared by sidebar and drawer. */
+.app-shell-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-card-border);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.app-shell-brand-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.app-shell-brand-name {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-white);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Primary nav (the single source, rendered in both sidebar and drawer). */
+.app-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 0;
+}
+/* Rows carry no rule of their own. The rule belongs to the section
+   (components/app/AppNav.tsx), so the menu reads as five groups rather than a
+   ladder of fourteen equal rungs. */
+.app-nav-row {
+  border-bottom: 0;
+}
+.app-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.app-nav-link:hover {
+  color: var(--color-white);
+}
+.app-nav-link[aria-current="page"] {
+  color: var(--color-white);
+  font-weight: 600;
+}
+.app-nav-group {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--color-steel);
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.app-nav-group:hover {
+  color: var(--color-white);
+}
+.app-nav-chevron {
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 0;
+  transition: transform 0.15s ease;
+}
+.app-nav-chevron.open {
+  transform: rotate(90deg);
+}
+/* Spacing, indent and the left rule come from the utilities on the element. */
+.app-nav-children {
+  border-top: 0;
+}
+.app-nav-child {
+  display: block;
+  padding: 8px 12px;
+  color: var(--color-muted);
+  font-family: var(--font-heading);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.app-nav-child:hover,
+.app-nav-child[aria-current="page"] {
+  color: var(--color-white);
+  background: rgba(224, 224, 224, 0.1);
+}
+
+.app-nav-compact-icon {
+  display: none;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-steel);
+}
+
+.app-shell-sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--color-card-border);
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.app-shell-user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-muted);
+  font-size: 10px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.app-shell-user > span {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: #22c55e;
+}
+.app-shell-user small {
+  color: var(--color-card-border);
+  font-size: inherit;
+}
+.app-shell-back {
+  display: block;
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+.app-shell-back:hover {
+  color: var(--color-steel);
+}
+.app-nav-link:focus-visible {
+  outline: 1px solid var(--color-chrome);
+  outline-offset: 1px;
+}
+
+.app-shell-crumb {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-chrome);
+}
+.app-shell-crumb i {
+  margin: 0 8px;
+  color: var(--color-card-border);
+  font-style: normal;
+}
+.app-shell-crumb b {
+  color: var(--color-chrome);
+  font-weight: 400;
+}
+
+/* Hamburger: hidden on desktop, shown once the sidebar collapses. */
+.app-shell-hamburger {
+  display: none;
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--color-steel);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+}
+.app-shell-hamburger:hover {
+  color: var(--color-white);
+}
+.app-shell-hamburger:focus-visible {
+  outline: 1px solid var(--color-chrome);
+}
+
+/* Mobile drawer (lean DialogShell port: backdrop, Escape, focus trap/restore). */
+.app-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-start;
+  background: rgba(0, 0, 0, 0.65);
+}
+.app-drawer-panel {
+  position: relative;
+  height: 100%;
+  width: 272px;
+  max-width: 80vw;
+  overflow-y: auto;
+  background: #0d0d0d;
+  border-right: 1px solid var(--color-card-border);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.app-drawer-close {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+}
+.app-drawer-close:focus-visible {
+  outline: 1px solid var(--color-chrome);
+}
+
+/* Visually-hidden helper (screen-reader-only). */
+.app-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link: off-screen until focused. */
+.app-shell-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+}
+.app-shell-skip:focus {
+  left: 8px;
+  top: 8px;
+  background: var(--color-black);
+  color: var(--color-steel);
+  padding: 8px 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 4px;
+}
+
+/* Donor responsive rail: compact between 1024px and 1279px, drawer below. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .app-shell {
+    grid-template-columns: 64px 1fr;
+  }
+
+  .app-shell-sidebar .sidebar-label {
+    display: none;
+  }
+
+  .app-shell-sidebar {
+    align-items: center;
+  }
+
+  .app-shell-sidebar > div,
+  .app-shell-sidebar nav {
+    width: 100%;
+  }
+
+  .app-shell-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app-shell-sidebar nav a,
+  .app-shell-sidebar nav button,
+  .app-shell-sidebar .app-nav-row > a,
+  .app-shell-sidebar .app-nav-row > div > button {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-shell-sidebar .app-nav-children {
+    margin-left: 0;
+    border-left: 0;
+    padding: 4px 0;
+  }
+
+  .app-shell-sidebar .app-nav-section {
+    padding-bottom: 0;
+  }
+
+  .app-shell-sidebar .app-nav-compact-icon {
+    display: block;
+  }
+}
+
+/* Touch widths: the drawer renders the same AppNav, and a 27px row is a
+   mis-tap. Desktop keeps its density; a thumb gets a 44px target. */
+@media (max-width: 1023px) {
+  .app-shell-nav .app-nav-row > a,
+  .app-shell-nav .app-nav-row > div > button,
+  .app-shell-nav .app-nav-children a {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 52px 1fr;
+  }
+  .app-shell-sidebar {
+    display: none;
+  }
+  .app-shell-topbar {
+    grid-column: 1;
+  }
+  .app-shell-main {
+    grid-column: 1;
+  }
+  .app-shell-hamburger {
+    display: inline-flex;
+  }
+}
+
+/* Top-bar sign-out (native auth). */
+.app-shell-signout {
+  padding: 8px;
+  font-size: 10px;
+  font-family: var(--font-heading);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.app-shell-signout:hover {
+  color: var(--color-white);
+}
+
+/* Top-bar account link (native auth). */
+.app-shell-account {
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--color-muted, #8a8170);
+  text-decoration: none;
+}
+.app-shell-account:hover {
+  color: var(--color-steel, #5c5446);
+}
+
+/* ── GLM Admin clone: paper treatment (donor globals.css 204-345, verbatim).
+   Scoped work surfaces (People, later Money/Sales) render on cream paper
+   while the chassis stays dark. ── */
+/* Admin paper treatment.
+   Scoped to approved work surfaces so the rest of Admin keeps the dark chassis
+   while focused operating areas move toward the paper direction. */
+.money-paper,
+.admin-paper {
+  --color-black: #fffaf2;
+  --color-card: #fffaf2;
+  --color-card-border: #d8cdbb;
+  --color-steel: #2f2922;
+  --color-chrome: #5d5348;
+  /* Was #746b5f, which measures 4.13:1 against the stock and 3.4:1 against the
+     ground behind it. Muted carries the column headers, the dates, the counts
+     under a table and the label over every field, so the whole second layer of
+     the workspace sat under the 4.5:1 floor. This clears it on both grounds. */
+  --color-muted: #6b6156;
+  --color-white: #2f2922;
+
+  min-height: 100%;
+  /* The ground was #f1eee6 under a white top glow, within a few points of the
+     card sitting on it, so a table never read as an object on a surface: the
+     whole screen was one wash of cream and the frame disappeared. The ground
+     is now clearly darker than the stock, and the glow is gone. */
+  background: #e9e4d9;
+  color: #221d18;
+}
+
+.admin-paper-lattice {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    radial-gradient(
+      circle at 50% -10%,
+      rgba(255, 255, 255, 0.72),
+      rgba(255, 255, 255, 0) 38%
+    );
+  background-size:
+    40px 40px,
+    40px 40px,
+    auto;
+  background-color: #f1eee6;
+}
+
+/* A drop field is a surface, not a control.
+   The `.admin-paper button` rule below is unlayered, so it outranks every
+   Tailwind utility on the element and flattened the intake drop zone into one
+   static paper slab whose hover and drag states never rendered. Two classes
+   beat one class plus one element, so these win without `!important`.
+
+   The fills are opaque on purpose (Joey, 2026-08-17). The field is cut from the
+   same sheet as the disclosure rows under it, so no page lattice may read
+   through it. #fdf9f2 is exactly what those rows render: the `.bg-card` rule
+   below, rgba(255, 251, 244, 0.86), composited over the #f1eee6 ground.
+   Change the two together or the three surfaces drift apart. */
+.admin-paper .paper-drop-field {
+  background: #fdf9f2;
+  border-color: #c3b7a2;
+}
+
+.admin-paper .paper-drop-field:hover {
+  background: #f8f2e7;
+  border-color: #8d8069;
+}
+
+.admin-paper .paper-drop-field[data-dragging="true"] {
+  background: #efe7d8;
+  border-color: #2f2922;
+}
+
+.money-paper article,
+.admin-paper article,
+.admin-paper .dashboard-card,
+.admin-paper .bg-card {
+  background: #fffdf8;
+  box-shadow:
+    0 1px 0 rgba(34, 29, 24, 0.06),
+    0 14px 34px -18px rgba(34, 29, 24, 0.35);
+}
+
+.admin-paper tbody tr[class*="bg-black"],
+.admin-paper tbody tr[class*="bg-card"],
+.admin-paper tbody tr[class*="bg-graphite"],
+.admin-paper tbody tr[class*="bg-navy"] {
+  background-color: rgba(255, 251, 244, 0.74);
+}
+
+.admin-paper tbody tr:nth-child(even) {
+  background-color: rgba(249, 244, 236, 0.72);
+}
+
+.admin-paper tbody tr[class*="hover:bg-"]:hover {
+  background-color: rgba(232, 222, 207, 0.68);
+}
+
+.money-paper input,
+.money-paper select,
+.money-paper textarea,
+.admin-paper input,
+.admin-paper select,
+.admin-paper textarea {
+  background: #fffdf8;
+  /* Was #cfc2ae, roughly a 1.2:1 edge against the stock behind it, so a column
+     of empty fields read as faint rectangles and it took a squint to see where
+     one ended. A field has to look like somewhere you can type. */
+  border-color: #c0b096;
+  color: #221d18;
+  color-scheme: light;
+}
+
+.money-paper input::placeholder,
+.money-paper textarea::placeholder,
+.admin-paper input::placeholder,
+.admin-paper textarea::placeholder {
+  /* Was rgba(116, 107, 95, 0.72), which composites to 2.96:1 on a field and
+     2.59:1 on the ground, so every hint on paper sat under the 4.5:1 floor.
+     This is the muted token, opaque so it measures the same wherever it lands:
+     5.95:1 on a field, 4.77:1 on the ground a transparent input shows. */
+  color: #6b6156;
+}
+
+/* Paper flips controls to color-scheme: light, which makes browsers render
+   native number-input steppers inside the box. In dense numeric grids
+   (budget lines, estimator rows) the stepper eats the field width and clips
+   right-aligned digits, so paper suppresses it; producers type rates. */
+.money-paper input[type="number"]::-webkit-outer-spin-button,
+.money-paper input[type="number"]::-webkit-inner-spin-button,
+.admin-paper input[type="number"]::-webkit-outer-spin-button,
+.admin-paper input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+.money-paper input[type="number"],
+.admin-paper input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.money-paper button,
+.money-paper a[class*="border"],
+.money-paper summary[class*="border"],
+.admin-paper button,
+.admin-paper a[class*="border"],
+.admin-paper summary[class*="border"] {
+  background: rgba(255, 252, 246, 0.82);
+  border-color: #cfc2ae;
+  color: #2f2922;
+}
+
+/* A button that is really a row or a disclosure (a whole list row you click
+   to open) opts out of the paper control fill with paper-bare. */
+.money-paper button.paper-bare,
+.admin-paper button.paper-bare {
+  background: transparent;
+}
+
+/* Section bands in a form.
+   A long form was a ladder of identical rows: label, box, label, box, every
+   one the same size and colour, with the headings that group them set SMALLER
+   than the fields underneath. Nothing anchored the page and nothing said where
+   one group ended.
+
+   This is the table's header band, reused. One signature treatment repeated is
+   what makes a system read as a system, and it gives a form the same dark edge
+   the tables now have. Bleeds to the card's edge, so it needs the card body's
+   own padding as its negative margin. */
+/* Flush to the card's top edge when it opens the form, rather than leaving a
+   sliver of stock above the first band. */
+.admin-paper .dashboard-card-body > .form-band:first-child,
+.money-paper .dashboard-card-body > .form-band:first-child,
+.admin-paper form > .form-band:first-child,
+.money-paper form > .form-band:first-child,
+.admin-paper .dashboard-card-body > details:first-child > .form-band,
+.money-paper .dashboard-card-body > details:first-child > .form-band,
+.admin-paper form > details:first-child > .form-band,
+.money-paper form > details:first-child > .form-band {
+  margin-top: -1.25rem;
+}
+
+.admin-paper .form-band,
+.money-paper .form-band {
+  background: #221d18;
+  color: #b9ae9b;
+  display: block;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  padding: 0.5rem 1.25rem;
+  text-transform: uppercase;
+}
+
+/* A band that is also a control.
+   Eighteen fields laid out flat ran to 1,432px in a 900px window, which is a
+   wall of empty boxes for a record whose own summary says role is the only
+   thing the roster needs. Each band opens and closes what it names, the page
+   arrives folded, and seeing the rest is a decision rather than the default.
+   `details` does the work, so it survives with no JavaScript and answers the
+   keyboard on its own. */
+/* Deliberately NOT `display: flex`. Changing a summary's display box is what
+   costs it its native disclosure role, and Safari has shipped versions where
+   it costs the click as well. The sign floats instead, so the element stays a
+   plain block summary and the browser keeps doing the work. */
+.admin-paper summary.form-band,
+.money-paper summary.form-band {
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-paper summary.form-band::-webkit-details-marker,
+.money-paper summary.form-band::-webkit-details-marker {
+  display: none;
+}
+
+/* Plus and minus rather than a chevron: the band is already a hard rectangle,
+   and a sign reads at 11px where a rotating arrow does not. */
+.admin-paper summary.form-band::after,
+.money-paper summary.form-band::after {
+  content: "+";
+  float: right;
+  font-size: 15px;
+  letter-spacing: 0;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.admin-paper details[open] > summary.form-band::after,
+.money-paper details[open] > summary.form-band::after {
+  content: "\2212";
+}
+
+.admin-paper summary.form-band:hover,
+.money-paper summary.form-band:hover {
+  background: #332c24;
+}
+
+.admin-paper summary.form-band:focus-visible,
+.money-paper summary.form-band:focus-visible {
+  outline: 2px solid #b03d1e;
+  outline-offset: -2px;
+}
+
+/* The pill switch drew itself out of two tokens paper re-points: the track
+   took `--color-card-border`, which is a hair off the stock behind it, and the
+   knob took `--color-white`, which is dark ink here. An off switch therefore
+   read as one dark dot floating on cream with no track under it. Paper paints
+   both ends itself. */
+.admin-paper .paper-toggle,
+.money-paper .paper-toggle {
+  background: #cec2ac;
+  border: 0;
+  border-radius: 999px;
+  flex: none;
+  height: 1.25rem;
+  position: relative;
+  transition: background-color 0.15s ease;
+  width: 2.5rem;
+}
+
+/* A toggle button says it is on with aria-pressed; a role="switch" says it
+   with aria-checked, which is the right ARIA for a switch. Both draw on. */
+.admin-paper .paper-toggle[aria-pressed="true"],
+.admin-paper .paper-toggle[aria-checked="true"],
+.money-paper .paper-toggle[aria-pressed="true"],
+.money-paper .paper-toggle[aria-checked="true"] {
+  background: #315842;
+}
+
+.admin-paper .paper-toggle > span,
+.money-paper .paper-toggle > span {
+  background: #fffdf8;
+  border-radius: 999px;
+  height: 1rem;
+  left: 0.125rem;
+  position: absolute;
+  top: 0.125rem;
+  transition: transform 0.15s ease;
+  width: 1rem;
+}
+
+.admin-paper .paper-toggle[aria-pressed="true"] > span,
+.admin-paper .paper-toggle[aria-checked="true"] > span,
+.money-paper .paper-toggle[aria-pressed="true"] > span,
+.money-paper .paper-toggle[aria-checked="true"] > span {
+  transform: translateX(1.25rem);
+}
+
+/* A row that opens. The same disclosure idea as the form band, at reading
+   weight rather than as a painted bar, for a stack where painted bars would be
+   a fence: the settings sections a producer opens one of and never touches
+   again. Kept as a plain block summary for the same reason the band is:
+   changing a summary's display box costs it its native role. */
+.admin-paper .paper-disclosure,
+.money-paper .paper-disclosure {
+  border-bottom: 1px solid var(--color-card-border);
+}
+
+.admin-paper .paper-disclosure > summary,
+.money-paper .paper-disclosure > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.6875rem 0;
+}
+
+.admin-paper .paper-disclosure > summary::-webkit-details-marker,
+.money-paper .paper-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* `::before`, not `::after`: a right float is placed on the line box it sits
+   in, so a float generated after two lines of text lands beside the last one.
+   The sign belongs beside the title. */
+.admin-paper .paper-disclosure > summary::before,
+.money-paper .paper-disclosure > summary::before {
+  content: "+";
+  float: right;
+  font-size: 15px;
+  line-height: 1.35;
+  opacity: 0.55;
+}
+
+.admin-paper .paper-disclosure[open] > summary::before,
+.money-paper .paper-disclosure[open] > summary::before {
+  content: "\2212";
+}
+
+.admin-paper .paper-disclosure > summary:hover h2,
+.money-paper .paper-disclosure > summary:hover h2 {
+  color: #b03d1e;
+}
+
+.admin-paper .paper-disclosure > summary:focus-visible,
+.money-paper .paper-disclosure > summary:focus-visible {
+  outline: 2px solid #b03d1e;
+  outline-offset: 2px;
+}
+
+/* Filter chips. A row of these had every chip painted the same cream slab by
+   the button rule above, which also beat `bg-steel/10` on specificity, so the
+   selected filter was indistinguishable from the unselected ones: the control
+   could not report its own state. An outline chip that fills solid when chosen
+   answers it at a glance. */
+.admin-paper .paper-chip,
+.money-paper .paper-chip {
+  background: transparent;
+  border-color: #cec2ac;
+  color: #6b6156;
+}
+
+.admin-paper .paper-chip:hover,
+.money-paper .paper-chip:hover {
+  border-color: #a89a80;
+  color: #1b1712;
+}
+
+/* Text-only actions on paper.
+   The button rule above paints every control a cream slab, which is right for
+   a thing you press and wrong for a word you click. Without it a page with one
+   primary and five incidental actions renders six identical slabs, and the
+   reader has to compare labels to find the one that matters.
+
+   This has to sit AFTER that rule and name the element it overrides.
+   `.admin-paper a[class*="border"]` matches any link carrying so much as a
+   `decoration-card-border`, and an attribute selector outranks a bare class,
+   so `.paper-quiet` alone lost. Doubling the class does win on paper, but the
+   build's minifier collapses `.a.a` back to `.a` and the fix disappears from
+   the shipped stylesheet with nothing to show for it. */
+.money-paper a.paper-quiet,
+.money-paper button.paper-quiet,
+.money-paper summary.paper-quiet,
+.admin-paper a.paper-quiet,
+.admin-paper button.paper-quiet,
+.admin-paper summary.paper-quiet {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* `bg-white text-black` is the other dark-theme primary, a white slab where
+   `bg-steel` is a light grey one. The button rule above repainted it as cream
+   on a cream card with no border, so Link Existing, Schedule and + Add Risk
+   had no edge at all. It takes the same ink slab. */
+.money-paper button.bg-steel,
+.money-paper a.bg-steel,
+.money-paper button.bg-white,
+.money-paper a.bg-white,
+.admin-paper button.bg-steel,
+.admin-paper a.bg-steel,
+.admin-paper button.bg-white,
+.admin-paper a.bg-white {
+  background: #1b1712;
+  border-color: #1b1712;
+  color: #f6f1e7;
+}
+
+/* The one saturated colour in the workspace, and it is spent on the primary
+   action. Hovering a dark slab to a slightly less dark slab told the reader
+   nothing; the ember is unmistakable and appears nowhere decorative. */
+.money-paper button.bg-steel:hover,
+.money-paper a.bg-steel:hover,
+.money-paper button.bg-white:hover,
+.money-paper a.bg-white:hover,
+.admin-paper button.bg-steel:hover,
+.admin-paper a.bg-steel:hover,
+.admin-paper button.bg-white:hover,
+.admin-paper a.bg-white:hover {
+  background: #b03d1e;
+  border-color: #b03d1e;
+  color: #fffaf6;
+}
+
+.money-paper [class*="border-rose"],
+.admin-paper [class*="border-rose"] {
+  border-color: rgba(126, 47, 47, 0.36);
+}
+
+.money-paper [class*="text-rose"],
+.money-paper [class*="text-red"],
+.admin-paper [class*="text-rose"],
+.admin-paper [class*="text-red"] {
+  color: #7e2f2f;
+}
+
+/* Measured against every ground a green chip lands on, not against the stock.
+   A status chip paints its own tint and often sits on a card that is already
+   tinted, so the real ground is two washes deep: #3b654d read 4.34:1 there,
+   under the floor, while reading a comfortable 6.41 on bare paper. Green was
+   the only one of the nine translated families that failed this way; the other
+   eight clear 4.5 even two washes deep. This clears it on all three grounds:
+   4.73 two washes deep, 5.70 on one, 6.97 on the stock. */
+.money-paper [class*="text-green"],
+.admin-paper [class*="text-green"] {
+  color: #385f49;
+}
+
+/* The paper theme translated four hues and stopped, but the workspace uses
+   twelve. Every untranslated one keeps its dark-theme value, which is a pale
+   pastel meant to glow on near-black: on cream the document-type chips read
+   1.04:1 for purple, 1.07:1 for yellow and 1.24:1 for blue, so the badges
+   saying LEGAL, Signature and External were blank. Translate the rest of the
+   palette the same way, and pair each with the tint its chip sits in. */
+
+.money-paper [class*="text-emerald"],
+.admin-paper [class*="text-emerald"] {
+  color: #385f49;
+}
+
+.money-paper [class*="bg-emerald"],
+.admin-paper [class*="bg-emerald"] {
+  background-color: rgba(59, 101, 77, 0.14);
+}
+
+/* Yellow and orange have no legible form on cream. They become amber, which is
+   the tone the workspace already uses for "needs attention". */
+.money-paper [class*="text-yellow"],
+.money-paper [class*="text-orange"],
+.admin-paper [class*="text-yellow"],
+.admin-paper [class*="text-orange"] {
+  color: #75521e;
+}
+
+.money-paper [class*="bg-yellow"],
+.money-paper [class*="bg-orange"],
+.admin-paper [class*="bg-yellow"],
+.admin-paper [class*="bg-orange"] {
+  background-color: rgba(117, 82, 30, 0.14);
+}
+
+.money-paper [class*="text-blue"],
+.money-paper [class*="text-indigo"],
+.admin-paper [class*="text-blue"],
+.admin-paper [class*="text-indigo"] {
+  color: #2e5b96;
+}
+
+.money-paper [class*="bg-blue"],
+.money-paper [class*="bg-indigo"],
+.admin-paper [class*="bg-blue"],
+.admin-paper [class*="bg-indigo"] {
+  background-color: rgba(46, 91, 150, 0.12);
+}
+
+.money-paper [class*="text-sky"],
+.money-paper [class*="text-cyan"],
+.admin-paper [class*="text-sky"],
+.admin-paper [class*="text-cyan"] {
+  color: #2a5f80;
+}
+
+.money-paper [class*="bg-sky"],
+.money-paper [class*="bg-cyan"],
+.admin-paper [class*="bg-sky"],
+.admin-paper [class*="bg-cyan"] {
+  background-color: rgba(42, 95, 128, 0.12);
+}
+
+.money-paper [class*="text-teal"],
+.admin-paper [class*="text-teal"] {
+  color: #1f5f5a;
+}
+
+.money-paper [class*="bg-teal"],
+.admin-paper [class*="bg-teal"] {
+  background-color: rgba(31, 95, 90, 0.12);
+}
+
+/* The project accent. #6DC3D6 is a pale cyan made to glow on near-black, and
+   the Production Book, locations and call sheet pages spend it on their
+   kickers, section labels and rules. On paper it measured 1.59:1 against the
+   ground, so PRODUCTION BOOK read as a smudge. This is the same hue deepened:
+   5.15:1 on the ground, 6.28:1 on the stock. It is an arbitrary value, not a
+   palette name, so the substring rules above never caught it. The dark project
+   header keeps the original, since it sits outside the paper.
+
+   Buttons are left out of the fill on purpose: `.admin-paper button` already
+   repaints them as light stock with ink text, and a deep fill under that ink
+   would be unreadable. */
+.admin-paper .text-\[\#6DC3D6\],
+.admin-paper .hover\:text-\[\#6DC3D6\]:hover {
+  color: #1f6675;
+}
+
+.admin-paper .bg-\[\#6DC3D6\]:not(button) {
+  background-color: #1f6675;
+}
+
+.admin-paper .hover\:bg-\[\#6DC3D6\]\/10:hover {
+  background-color: rgba(31, 102, 117, 0.1);
+}
+
+.admin-paper .border-\[\#6DC3D6\],
+.admin-paper .hover\:border-\[\#6DC3D6\]:hover,
+.admin-paper .focus\:border-\[\#6DC3D6\]:focus {
+  border-color: #1f6675;
+}
+
+.admin-paper .focus\:ring-\[\#6DC3D6\]\/50:focus {
+  --tw-ring-color: rgba(31, 102, 117, 0.5);
+}
+
+.admin-paper .focus-visible\:ring-\[\#6DC3D6\]:focus-visible {
+  --tw-ring-color: #1f6675;
+}
+
+.money-paper [class*="text-purple"],
+.money-paper [class*="text-violet"],
+.money-paper [class*="text-fuchsia"],
+.admin-paper [class*="text-purple"],
+.admin-paper [class*="text-violet"],
+.admin-paper [class*="text-fuchsia"] {
+  color: #5b3f7e;
+}
+
+.money-paper [class*="bg-purple"],
+.money-paper [class*="bg-violet"],
+.money-paper [class*="bg-fuchsia"],
+.admin-paper [class*="bg-purple"],
+.admin-paper [class*="bg-violet"],
+.admin-paper [class*="bg-fuchsia"] {
+  background-color: rgba(91, 63, 126, 0.12);
+}
+
+.money-paper [class*="bg-green"],
+.admin-paper [class*="bg-green"] {
+  background-color: rgba(59, 101, 77, 0.14);
+}
+
+/* Amber is the one colour the workspace uses to say "look at this", and it
+   almost always sits on its own tint rather than on bare stock. Measured on
+   that tint, #8a6228 read 4.29:1 and #7f5a23 read 4.13:1, so the marker text
+   was the text under the floor. This clears 4.5:1 on all three grounds it
+   lands on: 4.69 on the tint, 5.55 on the stock, 6.93 inside a card. */
+.money-paper [class*="text-amber"],
+.admin-paper [class*="text-amber"] {
+  color: #75521e;
+}
+
+.money-paper [class*="bg-amber"],
+.admin-paper [class*="bg-amber"] {
+  background-color: rgba(138, 98, 40, 0.14);
+}
+
+.money-paper [class*="bg-red"],
+.admin-paper [class*="bg-red"] {
+  background-color: rgba(126, 47, 47, 0.12);
+}
+
+/* `text-muted/60` and its siblings are a dark-theme habit that inverts on
+   paper. In the shell, muted is a light grey on near-black, so fading it
+   pulls it toward the background from a long way up and it stays readable.
+   On paper, muted is dark ink on cream and already sits at the 4.5:1 floor,
+   so any fade drops it under: /80 measured 3.27:1, /70 3.12:1, /60 2.56:1,
+   /50 2.00:1. That is the sentence explaining what a page is for, the help
+   text under a setting, and the caption on a card.
+
+   There is no legible tier below muted on paper, so the fades collapse into
+   it. Anything that genuinely needs to read as unavailable rather than quiet
+   should say so with .paper-inert below, not by thinning the ink. */
+.admin-paper [class*="text-muted/"],
+.money-paper [class*="text-muted/"] {
+  color: var(--color-muted);
+}
+
+/* Disabled controls, which WCAG 1.4.3 exempts from the 4.5:1 floor precisely
+   so they can read as unavailable. They still have to be visible: the paging
+   controls on Contacts drew their off state from the border token and landed
+   at 1.24:1, so a producer on the first page could not see that a Prev
+   control existed at all. 3.14:1 on the stock, 3.92:1 inside a card. */
+.admin-paper .paper-inert,
+.money-paper .paper-inert {
+  color: #887e71;
+}
+
+/* The project Board on paper. The board paints its own surfaces inline from
+   components/admin/board/shared/card-styles.ts, since only an inline style
+   outranks `.admin-paper button`; this covers the two things inline styles
+   cannot reach.
+
+   Placeholders: the paper placeholder above measures 2.96:1 on a board card,
+   and the board's fields sit on cards and panels. Muted is 5.95:1 there.
+
+   Links in a note: the dark board saved `text-[#4488ff]` into each link's
+   class, inside the note's stored HTML, and that pale blue reads 3.33:1 on a
+   card. The class stays in old rows, so the colour is set here instead
+   (5.43:1 on the ground, higher on a card). */
+.admin-paper.board-paper input::placeholder {
+  color: #6b6156;
+}
+
+.admin-paper.board-paper .prose a {
+  color: #2e5b96;
+}
+
+/* The paper theme's legacy substring selectors also match `hover:bg-*`
+   utilities, flattening these colored controls into unreadable blocks. Keep
+   the dark-theme utilities and explicitly restore contrast on paper. */
+
+.admin-paper .person-tier-button--top {
+  border-color: rgba(138, 98, 40, 0.58);
+  background: rgba(138, 98, 40, 0.1);
+  color: #6f4918;
+}
+
+.admin-paper .person-tier-button--top:hover {
+  background: rgba(138, 98, 40, 0.18);
+  color: #5d3b12;
+}
+
+.admin-paper .person-archive-action--archive {
+  border-color: rgba(126, 47, 47, 0.48);
+  background: rgba(126, 47, 47, 0.05);
+  color: #7e2f2f;
+}
+
+.admin-paper .person-archive-action--archive:hover {
+  border-color: rgba(126, 47, 47, 0.72);
+  background: rgba(126, 47, 47, 0.11);
+  color: #672525;
+}
+
+.admin-paper .person-archive-action--restore {
+  border-color: rgba(59, 101, 77, 0.52);
+  background: rgba(59, 101, 77, 0.06);
+  color: #315f45;
+}
+
+.admin-paper .person-archive-action--restore:hover {
+  border-color: rgba(59, 101, 77, 0.75);
+  background: rgba(59, 101, 77, 0.12);
+  color: #264d37;
+}
+
+.admin-paper .person-archive-confirm--archive {
+  border-color: #7e2f2f;
+  background: #7e2f2f;
+  color: #fffaf2;
+}
+
+.admin-paper .person-archive-confirm--archive:hover {
+  background: #672525;
+  color: #fffaf2;
+}
+
+.admin-paper .person-archive-confirm--restore {
+  border-color: #315f45;
+  background: #315f45;
+  color: #fffaf2;
+}
+
+.admin-paper .person-archive-confirm--restore:hover {
+  background: #264d37;
+  color: #fffaf2;
+}
+
+/* Workspace settings: a controlled paper console inside the dark shell. */
+.workspace-settings-rail {
+  padding-bottom: 0;
+}
+
+.workspace-settings-form {
+  margin-top: 20px;
+}
+
+.workspace-operational-strip,
+.workspace-read-only-notice,
+.workspace-unavailable {
+  border: 1px solid #cfc2ae;
+  background: rgba(255, 250, 242, 0.68);
+}
+
+.workspace-operational-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 16px;
+}
+
+.workspace-operational-strip > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.workspace-operational-strip strong,
+.workspace-read-only-notice strong,
+.workspace-unavailable strong {
+  color: #2f2922;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workspace-operational-strip span,
+.workspace-read-only-notice span,
+.workspace-unavailable p {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.workspace-operational-strip b {
+  color: #315f45;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.workspace-operational-strip[data-writable="false"] b {
+  color: #7e2f2f;
+}
+
+.workspace-read-only-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 12px;
+  border-left: 3px solid #7e2f2f;
+  padding: 12px 14px;
+}
+
+.workspace-unavailable {
+  margin-top: 24px;
+  border-left: 3px solid #7e2f2f;
+  padding: 18px;
+}
+
+.workspace-unavailable p {
+  margin: 5px 0 0;
+}
+
+.workspace-settings-fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.workspace-settings-section {
+  border-top: 1px solid #cfc2ae;
+  padding: 32px 0 34px;
+}
+
+.workspace-settings-fieldset .workspace-settings-section:first-child {
+  margin-top: 28px;
+}
+
+/* A bordered card whose header row is its own disclosure. Two pages needed it:
+   the rental item form (removed with the rentals feature) ran to 2,915px in
+   a 900px window, three and a half screens for a record whose required
+   fields are the name, the category and the daily rate; and the rate
+   catalog ran to 2,608px while its own headline read "0 active items",
+   because 44 suggested line items were listed open underneath. */
+.card-band > summary {
+  cursor: pointer;
+  /* `list-item`, not whatever the call site's classes want. The quote form
+     hangs `dashboard-card-header` on its summaries for the padding and the
+     separator, and that class sets `display: flex`, which drops the summary
+     out of the list-item display type the disclosure marker lives on. This
+     rule is unlayered and `dashboard-card-header` is in @layer components,
+     so this wins without touching the 64 files that use the header class.
+     The marker itself is still ours: `list-style: none` hides the native
+     one and `::after` draws the +/- . */
+  display: list-item;
+  list-style: none;
+  padding-right: 2.75rem;
+  position: relative;
+}
+
+.card-band > summary::-webkit-details-marker {
+  display: none;
+}
+
+.card-band > summary::after {
+  content: "+";
+  color: var(--color-muted);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  position: absolute;
+  right: 1.25rem;
+  top: 1.25rem;
+}
+
+.card-band[open] > summary::after {
+  content: "\2212";
+}
+
+/* Closed, the header rule would draw a second line on the card's own edge. */
+.card-band:not([open]) > summary {
+  border-bottom-color: transparent;
+}
+
+.card-band > summary:focus-visible {
+  outline: 2px solid #b03d1e;
+  outline-offset: -2px;
+}
+
+@media (min-width: 640px) {
+  .card-band > summary::after {
+    right: 1.5rem;
+  }
+}
+
+/* Workspace settings arrived as four open sections running to 2,078px in a
+   900px window, so a producer changing one number scrolled past three they
+   did not come for. Each section folds, and the heading stays in the summary:
+   the title and its sentence are how you find the right section, so hiding
+   them would cost more than the controls do. Nothing here is required, so
+   every section can start closed. */
+.workspace-settings-disclosure > summary {
+  cursor: pointer;
+  list-style: none;
+  padding-right: 24px;
+  position: relative;
+}
+
+.workspace-settings-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Absolute rather than floated: the heading inside the summary is a grid, and
+   grid items do not flow around a float, so a floated sign would sit on top of
+   the description. */
+.workspace-settings-disclosure > summary::before {
+  color: var(--color-muted);
+  content: "+";
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  position: absolute;
+  right: 0;
+  top: 2px;
+}
+
+.workspace-settings-disclosure[open] > summary::before {
+  content: "\2212";
+}
+
+.workspace-settings-disclosure > summary:focus-visible {
+  outline: 2px solid #b03d1e;
+  outline-offset: 2px;
+}
+
+/* Closed, the heading's own bottom margin is a gap under nothing. */
+.workspace-settings-disclosure:not([open]) > summary .workspace-section-heading {
+  margin-bottom: 0;
+}
+
+.workspace-section-heading {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.42fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: baseline;
+  margin-bottom: 24px;
+}
+
+.workspace-section-heading h2 {
+  margin: 0;
+  color: #2f2922;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.workspace-section-heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.workspace-brand-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(28px, 5vw, 56px);
+  align-items: start;
+}
+
+.workspace-field,
+.workspace-logo-column {
+  min-width: 0;
+}
+
+.workspace-field-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #51493f;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.075em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.workspace-field input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #c9bba7;
+  border-radius: 0;
+  background: rgba(255, 250, 242, 0.86);
+  color: #2f2922;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
+  padding: 10px 12px;
+  outline: none;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.workspace-field input:focus-visible,
+.workspace-logo-upload-control input:focus-visible,
+.admin-paper .workspace-secondary-action:focus-visible,
+.admin-paper .workspace-primary-action:focus-visible,
+.admin-paper .workspace-logo-remove:focus-visible,
+.admin-paper .workspace-reload-action:focus-visible {
+  border-color: #5d5348;
+  background: #fffaf2;
+  box-shadow: 0 0 0 2px rgba(93, 83, 72, 0.22);
+  outline: none;
+}
+
+.workspace-field input[aria-invalid="true"] {
+  border-color: #9b3a3a;
+  box-shadow: 0 0 0 1px rgba(155, 58, 58, 0.16);
+}
+
+.workspace-field input:disabled,
+.workspace-logo-upload-control input:disabled {
+  background: rgba(225, 217, 204, 0.58);
+  color: #887e71;
+  cursor: not-allowed;
+}
+
+.workspace-field-hint,
+.workspace-logo-help,
+.workspace-field-impact,
+.workspace-logo-upload-status,
+.workspace-logo-staged,
+.workspace-field-error {
+  display: block;
+  margin: 7px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.workspace-field-hint,
+.workspace-logo-help,
+.workspace-logo-upload-status {
+  color: var(--color-muted);
+}
+
+.workspace-field-impact {
+  color: var(--color-muted);
+}
+
+.workspace-field-impact strong,
+.workspace-field-impact b {
+  color: #51493f;
+  font-weight: 700;
+}
+
+.workspace-field-error,
+.workspace-logo-upload-status span,
+.workspace-logo-staged {
+  color: #7e2f2f;
+}
+
+.workspace-logo-upload-status span {
+  display: block;
+}
+
+.workspace-brand-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+.workspace-brand-fields .workspace-field:last-child {
+  grid-column: 1 / -1;
+}
+
+.workspace-logo-preview {
+  display: flex;
+  min-height: 142px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #bfb19d;
+  border-top: 3px solid var(--workspace-preview-accent, #2f2922);
+  background: rgba(255, 250, 242, 0.88);
+  padding: 24px;
+}
+
+.workspace-logo-preview img {
+  display: block;
+  width: 100%;
+  max-height: 90px;
+  object-fit: contain;
+}
+
+.workspace-logo-placeholder {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 15px;
+  color: #2f2922;
+}
+
+.workspace-logo-placeholder svg {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+}
+
+.workspace-logo-placeholder span {
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+.workspace-logo-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.workspace-logo-upload-control {
+  min-width: 0;
+}
+
+.workspace-logo-upload-control input[type="file"] {
+  width: min(100%, 230px);
+  color: var(--color-muted);
+  font-size: 0;
+}
+
+.workspace-logo-upload-control input[type="file"]::file-selector-button {
+  min-height: 38px;
+  border: 1px solid #8f8270;
+  border-radius: 0;
+  background: rgba(255, 250, 242, 0.75);
+  color: #2f2922;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  padding: 9px 13px;
+  text-transform: uppercase;
+}
+
+.workspace-logo-upload-control input[type="file"]:hover::file-selector-button {
+  border-color: #2f2922;
+  background: #fffaf2;
+}
+
+.admin-paper .workspace-logo-remove,
+.admin-paper .workspace-reload-action {
+  border: 0;
+  background: transparent;
+  color: #7e2f2f;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 9px 0;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.admin-paper .workspace-logo-remove:hover:not(:disabled),
+.admin-paper .workspace-reload-action:hover:not(:disabled) {
+  color: #672525;
+}
+
+.workspace-field-grid {
+  display: grid;
+  gap: 22px 24px;
+}
+
+.workspace-field-grid-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.workspace-field-grid-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.workspace-field-grid-two .workspace-field:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.workspace-color-control {
+  display: flex;
+  align-items: stretch;
+}
+
+.workspace-color-control input[type="color"] {
+  width: 48px;
+  flex: 0 0 48px;
+  border-right: 0;
+  padding: 7px;
+  cursor: pointer;
+}
+
+.workspace-color-control input:not([type="color"]) {
+  min-width: 0;
+}
+
+.workspace-sharing-option {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 11px;
+  align-items: start;
+  cursor: pointer;
+}
+
+.workspace-sharing-option input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: #2f2922;
+}
+
+.workspace-sharing-option strong,
+.workspace-sharing-option small {
+  display: block;
+}
+
+.workspace-sharing-option strong {
+  color: #2f2922;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.workspace-sharing-option small {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.workspace-settings-fieldset:disabled .workspace-sharing-option {
+  cursor: not-allowed;
+}
+
+.workspace-save-footer {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 -24px;
+  border: 1px solid #cfc2ae;
+  background: rgba(255, 250, 242, 0.97);
+  box-shadow: 0 -14px 30px rgba(47, 41, 34, 0.08);
+  padding: 18px 24px;
+}
+
+.workspace-change-summary {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.workspace-change-summary strong {
+  color: #51493f;
+  font-weight: 700;
+}
+
+.workspace-change-summary span[data-tone="success"] {
+  color: #315f45;
+}
+
+.workspace-change-summary span[data-tone="error"] {
+  color: #7e2f2f;
+}
+
+.workspace-save-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.admin-paper .workspace-secondary-action,
+.admin-paper .workspace-primary-action {
+  min-width: 154px;
+  border: 1px solid #2f2922;
+  border-radius: 0;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 12px 16px;
+  text-transform: uppercase;
+  transition:
+    background-color 140ms ease,
+    opacity 140ms ease;
+}
+
+.admin-paper .workspace-secondary-action {
+  background: #fffaf2;
+  color: #2f2922;
+}
+
+.admin-paper .workspace-primary-action {
+  background: #2f2922;
+  color: #fffaf2;
+}
+
+.admin-paper .workspace-secondary-action:hover:not(:disabled) {
+  background: #f1e8da;
+}
+
+.admin-paper .workspace-primary-action:hover:not(:disabled) {
+  background: #43392f;
+  color: #fffaf2;
+}
+
+.admin-paper .workspace-secondary-action:disabled,
+.admin-paper .workspace-primary-action:disabled,
+.admin-paper .workspace-logo-remove:disabled,
+.admin-paper .workspace-reload-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.admin-paper .workspace-primary-action:disabled {
+  border-color: #a89b89;
+  background: #a89b89;
+  color: #f7f1e7;
+}
+
+@media (max-width: 900px) {
+  .workspace-field-grid-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .workspace-operational-strip,
+  .workspace-section-heading,
+  .workspace-brand-layout,
+  .workspace-brand-fields,
+  .workspace-field-grid-three,
+  .workspace-field-grid-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-operational-strip {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .workspace-section-heading {
+    gap: 8px;
+  }
+
+  .workspace-brand-fields .workspace-field:last-child,
+  .workspace-field-grid-two .workspace-field:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .workspace-save-footer {
+    position: static;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .workspace-save-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-paper .workspace-secondary-action,
+  .admin-paper .workspace-primary-action {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 430px) {
+  .workspace-save-footer {
+    margin: 0 -16px;
+  }
+
+  .workspace-logo-actions,
+  .workspace-save-actions {
+    align-items: stretch;
+    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-logo-upload-control input[type="file"] {
+    width: 100%;
+  }
+}
+
+/*
+ * Author-written article HTML.
+ *
+ * BlogPost.contentHtml is stored as rendered HTML with no classes on it, so
+ * headings, lists, quotes and links arrive as bare elements. Tailwind's reset
+ * strips their default margins and weights, which left every article body as
+ * one undifferentiated wall of text: the draft preview already referenced
+ * .blog-content and nothing ever defined it, and the public post page needs
+ * the same rules. Element selectors are the only handle available here,
+ * scoped to this one container so nothing else inherits them.
+ */
+.blog-content > * + * {
+  margin-top: 1.25em;
+}
+
+.blog-content h2,
+.blog-content h3,
+.blog-content h4 {
+  color: #ffffff;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2em;
+}
+
+.blog-content h2 {
+  font-size: 1.375rem;
+}
+
+.blog-content h3 {
+  font-size: 1.125rem;
+}
+
+.blog-content h4 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.blog-content a {
+  color: var(--color-steel);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-content a:hover {
+  color: #ffffff;
+}
+
+.blog-content strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.blog-content ul,
+.blog-content ol {
+  padding-left: 1.5em;
+}
+
+.blog-content ul {
+  list-style: disc;
+}
+
+.blog-content ol {
+  list-style: decimal;
+}
+
+.blog-content li + li {
+  margin-top: 0.5em;
+}
+
+.blog-content blockquote {
+  border-left: 2px solid var(--color-card-border);
+  color: var(--color-chrome);
+  font-style: italic;
+  padding-left: 1em;
+}
+
+.blog-content code {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  font-size: 0.875em;
+  padding: 0.15em 0.35em;
+}
+
+.blog-content pre {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-card-border);
+  border-radius: 2px;
+  overflow-x: auto;
+  padding: 1em;
+}
+
+.blog-content pre code {
+  background: none;
+  padding: 0;
+}
+
+.blog-content img {
+  height: auto;
+  max-width: 100%;
+}
+
+.blog-content table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.blog-content th,
+.blog-content td {
+  border: 1px solid var(--color-card-border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.blog-content th {
+  color: #ffffff;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.blog-content hr {
+  border: 0;
+  border-top: 1px solid var(--color-card-border);
+}
+
+@layer components {
+  /* `dashboard-card-header` and `dashboard-card-body` are used in 64 files and
+     were defined nowhere. Every card in the app rendered its content flush to
+     its own border: no padding, no gap, no separator. On the new crew member
+     form that put the page's title and the first section heading in direct
+     contact, so they read as one broken line, and the fields sat against the
+     card's edge.
+
+     Declared in @layer components so any utility at the call site still wins.
+     Twelve bodies pass `p-0` because they hold a table that draws its own
+     padding, and a few pass `py-2` or `pt-0`; those keep working. */
+  .dashboard-card-header {
+    align-items: center;
+    border-bottom: 1px solid var(--color-card-border);
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+  }
+
+  .dashboard-card-body {
+    padding: 1.25rem;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LEDGER: the reading order for paper work surfaces
+   ══════════════════════════════════════════════════════════════════════
+
+   Every workspace page was set in a single voice: 10-14px, uppercase,
+   letterspaced, grey. The page title, the column headers, the status
+   chips, the buttons and the footer count all landed within two pixels
+   and one shade of each other. Squint at a project table and you saw a
+   grey field with a dark button in the corner and a blue pill in the
+   middle. The project name, which is the reason the row exists, was the
+   quietest thing on the row.
+
+   Hierarchy is the argument a layout makes. These classes give the paper
+   surface an actual scale so the argument can be made: the row's subject
+   is set in ink at a size nothing else on the row is allowed to use, and
+   everything else recedes to support, meta, or figure. The warm palette
+   above already worked; it was carrying no hierarchy. */
+
+.admin-paper .ledger,
+.money-paper .ledger {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* A dark masthead band. A 4% ink tint under tan hairlines left the table with
+   no top edge, so a sheet of rows floated on a sheet of paper. This is the one
+   move that makes the table an object, and it is where the page's contrast
+   comes from.
+
+   Every paper table gets it, not only the ones marked `.ledger`. Forty-four
+   pages draw a table on paper, and converting them one at a time would have
+   left the app looking half-finished for as long as that took, which reads
+   worse than the old treatment applied consistently. The band, the row rule
+   and the cell rhythm are the parts that need no per-page judgment, so they
+   are the default; `.ledger-subject` and the rest still opt in per column,
+   because only the page knows which column is the subject. */
+.admin-paper .ledger thead tr,
+.admin-paper table thead tr,
+.money-paper .ledger thead tr {
+  background: #221d18;
+}
+
+.admin-paper .ledger thead th,
+.admin-paper table thead th,
+.money-paper .ledger thead th {
+  color: #b9ae9b;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  padding: 0.6875rem 1rem;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Data columns hold their content on one line, which under table-layout: auto
+   makes them exactly as wide as they need to be and sends every remaining pixel
+   to the subject column, the only one allowed to wrap. Explicit widths were
+   tried first and are worse: `width: 1px` plus `width: 100%` over-constrains
+   the table, and the browser resolves it by collapsing the subject column to
+   one word per line and letting the table overflow its own card. */
+.admin-paper .ledger .ledger-hug,
+.money-paper .ledger .ledger-hug {
+  white-space: nowrap;
+}
+
+.admin-paper .ledger th:first-child,
+.money-paper .ledger th:first-child {
+  min-width: 13rem;
+}
+
+.admin-paper .ledger tbody tr,
+.admin-paper table tbody tr,
+.money-paper .ledger tbody tr {
+  border-bottom: 1px solid #ece4d5;
+}
+
+.admin-paper .ledger tbody tr:last-child,
+.money-paper .ledger tbody tr:last-child {
+  border-bottom: 0;
+}
+
+/* The paper theme stripes every table body. A hairline between rows, a
+   stripe under them and a hover tint are three systems doing one job,
+   and on cream the stripe reads as a muddy band. Scoped off here rather
+   than deleted globally, since tables elsewhere draw no row rule at all
+   and the stripe is the only thing separating them. */
+.admin-paper .ledger tbody tr:nth-child(even),
+.money-paper .ledger tbody tr:nth-child(even) {
+  background-color: transparent;
+}
+
+.admin-paper .ledger tbody tr:hover,
+.money-paper .ledger tbody tr:hover {
+  background-color: #f8f4ea;
+}
+
+.admin-paper .ledger tbody td,
+.admin-paper table tbody td,
+.money-paper .ledger tbody td {
+  padding: 0.8125rem 1rem;
+  vertical-align: middle;
+}
+
+/* The one place on a row where size and ink are spent. */
+.admin-paper .ledger-subject,
+.money-paper .ledger-subject {
+  color: #1b1712;
+  display: inline;
+  font-size: 0.90625rem;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  line-height: 1.3;
+}
+
+.admin-paper a.ledger-subject:hover,
+.money-paper a.ledger-subject:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.admin-paper .ledger-support,
+.money-paper .ledger-support {
+  color: var(--color-muted);
+  font-size: 0.78125rem;
+  line-height: 1.4;
+}
+
+.admin-paper .ledger-meta,
+.money-paper .ledger-meta {
+  color: var(--color-muted);
+  font-size: 0.78125rem;
+  white-space: nowrap;
+}
+
+/* Money and counts. Tabular numerals so a column of figures aligns
+   digit for digit the way a printed ledger does. */
+.admin-paper .ledger-figure,
+.money-paper .ledger-figure {
+  color: #2b251f;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-paper .ledger-figure--quiet,
+.money-paper .ledger-figure--quiet {
+  color: var(--color-muted);
+}
+
+/* The framed sheet the ledger sits on. The paper card had a shadow and
+   no edge, so a table floated on the page ground instead of reading as
+   an object with a boundary. */
+.admin-paper .dashboard-card,
+.money-paper .dashboard-card {
+  border: 1px solid #d9cdb6;
+  border-radius: 2px;
+}
+
+/* ── Status chips ─────────────────────────────────────────────────────
+   These were painted from PROJECT_STATUSES' hex values through an inline
+   style, which is the one thing the paper theme's attribute selectors
+   cannot reach. The dark shell's electric blue (#4488ff) landed unchanged
+   on cream, where it was the only saturated colour on the page and was
+   spent on the least decision-relevant column in the table.
+
+   A class per state lets each surface name its own value, and keeps the
+   status readable as language first: the label carries the meaning and
+   the colour only reinforces it. */
+
+.status-chip {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  display: inline-flex;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  gap: 0.375rem;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  padding: 0.3125rem 0.5625rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* A dot in the chip's own colour. Status has to survive being read at a
+   glance, and at 11px the label alone is a smudge; the dot is what the eye
+   catches scanning a column, with the word right there to say what it means. */
+.status-chip::before {
+  background: currentColor;
+  border-radius: 50%;
+  content: "";
+  flex: none;
+  height: 5px;
+  width: 5px;
+}
+
+/* Dark shell */
+.status-chip--pre_production { background: rgba(224, 224, 224, 0.1); color: #b9b3a8; }
+.status-chip--production { background: rgba(224, 138, 90, 0.16); color: #e08a5a; }
+.status-chip--post_production { background: rgba(212, 160, 84, 0.16); color: #d4a054; }
+.status-chip--wrap { background: rgba(107, 168, 132, 0.16); color: #6ba884; }
+.status-chip--closed,
+.status-chip--archived { background: rgba(224, 224, 224, 0.07); color: #8d8d8d; }
+
+/* Paper. Pre-production and closed are resting states and stay quiet;
+   the ember is spent on the one job that is shooting now. */
+.admin-paper .status-chip--pre_production,
+.money-paper .status-chip--pre_production {
+  background: #f4efe4;
+  border-color: #d6cab3;
+  color: #5f5647;
+}
+
+.admin-paper .status-chip--production,
+.money-paper .status-chip--production {
+  background: #fbeee7;
+  border-color: #e2bda9;
+  color: #a83a1c;
+}
+
+.admin-paper .status-chip--post_production,
+.money-paper .status-chip--post_production {
+  background: #faf1e0;
+  border-color: #ddc79c;
+  color: #7d5822;
+}
+
+.admin-paper .status-chip--wrap,
+.money-paper .status-chip--wrap {
+  background: #eef4ef;
+  border-color: #b6cdbe;
+  color: #315842;
+}
+
+.admin-paper .status-chip--closed,
+.admin-paper .status-chip--archived,
+.money-paper .status-chip--closed,
+.money-paper .status-chip--archived {
+  background: transparent;
+  border-color: rgba(47, 41, 34, 0.16);
+  color: var(--color-muted);
+}
+
+/* The chip is also a control on the projects table. It keeps the chip's
+   shape and gains the affordance, rather than becoming a form field. */
+.admin-paper select.status-chip,
+.money-paper select.status-chip {
+  appearance: none;
+  background-image: none;
+  cursor: pointer;
+  padding-right: 1.5rem;
+}
+
+.status-chip-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-chip-select::after {
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 4px solid currentColor;
+  content: "";
+  opacity: 0.55;
+  pointer-events: none;
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-40%);
+}
+
+/* Chips for states that are not a project phase: a blocker, a clearance, a
+   check that has not run. Same shape as the phase chips so a row reads as one
+   language, and the same rule that the label carries the meaning. */
+.status-chip--alert { background: rgba(224, 138, 90, 0.16); color: #e08a5a; }
+.status-chip--ok { background: rgba(107, 168, 132, 0.16); color: #6ba884; }
+.status-chip--idle { background: rgba(224, 224, 224, 0.07); color: #8d8d8d; }
+
+.admin-paper .status-chip--alert,
+.money-paper .status-chip--alert {
+  background: #fbeee7;
+  border-color: #e2bda9;
+  color: #a83a1c;
+}
+
+.admin-paper .status-chip--ok,
+.money-paper .status-chip--ok {
+  background: #eef4ef;
+  border-color: #b6cdbe;
+  color: #315842;
+}
+
+.admin-paper .status-chip--idle,
+.money-paper .status-chip--idle {
+  background: transparent;
+  border-color: rgba(47, 41, 34, 0.16);
+  color: var(--color-muted);
+}
+
+/* The figure a page exists to report, set one step above the page's body copy
+   and no further. At 2.5rem it was larger than the page title and read as a
+   billboard rather than a number, which is the "administrative content made to
+   look important by size" the doctrine warns about. Tabular so it holds its
+   shape while it changes. */
+.admin-paper .paper-headline-figure,
+.money-paper .paper-headline-figure {
+  color: #1b1712;
+  display: block;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.05;
+}
+
+.admin-paper .paper-label,
+.money-paper .paper-label {
+  /* Was #7a7064, a hand-mixed grey a hair lighter than the muted token it was
+     already imitating, and 3.83:1 on the stock. Use the token. */
+  color: var(--color-muted);
+  display: block;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* `text-card-border` is a border colour pressed into service as ink, in 24
+   places across both themes: the `/` in the top bar, the `|` between meta
+   items, the `(not configured)` asides, and the off state of four paging
+   controls. A border token is tuned to be *just* visible as a hairline, which
+   is the wrong luminance for a glyph: it measures 1.5:1 in the shell and
+   1.24:1 on paper, so the separators read as gaps and a producer on page one
+   could not see that a Prev control existed.
+
+   Every one of those sites wants the same thing, which is the quiet tier that
+   already exists. Redirect rather than edit 24 call sites, so the next person
+   who reaches for it gets legible text too. Controls that genuinely mean
+   "unavailable" say so with .paper-inert instead. */
+[class*="text-card-border"] {
+  color: var(--color-muted);
+}
+
+/* Import brand from website (components/system/WorkspaceBrandImport.tsx) */
+.workspace-brand-import {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ddd2c2;
+}
+
+.workspace-brand-import-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.workspace-brand-import-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid #c9bba7;
+  border-radius: 0;
+  background: rgba(255, 250, 242, 0.86);
+  color: #2f2922;
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.workspace-brand-import-row input:focus-visible {
+  border-color: #5d5348;
+  background: #fffaf2;
+  box-shadow: 0 0 0 2px rgba(93, 83, 72, 0.22);
+}
+
+.workspace-brand-import-row button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #2f2922;
+  border-radius: 0;
+  background: #2f2922;
+  color: #fffaf2;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-brand-import-row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.workspace-brand-import-status,
+.workspace-brand-import-error {
+  margin: 0;
+  font-size: 13px;
+}
+
+.workspace-brand-import-status {
+  color: #4a5d3a;
+}
+
+.workspace-brand-import-error {
+  color: #9b3a3a;
+}

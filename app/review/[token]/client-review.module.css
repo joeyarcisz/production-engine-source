@@ -1,0 +1,136 @@
+.shell {
+  /* Room plus the padding and footer line below it fill one window exactly. */
+  --review-room-height: calc(100dvh - 8.5rem);
+  min-height: 100vh;
+  background: #dcd6c8;
+  color: #2a2722;
+  padding: 24px 16px 64px;
+}
+
+.center {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dcd6c8;
+  color: #2a2722;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 360px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #8a8170;
+}
+
+.heading {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #2a2722;
+}
+
+.body {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5c5446;
+}
+
+.form {
+  margin-top: 24px;
+}
+
+.label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #8a8170;
+}
+
+.input {
+  margin-top: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #2a2722;
+  background: #eae3d2;
+  border: 1px solid #c8bfab;
+  outline: none;
+}
+
+.submit {
+  margin-top: 16px;
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #eae3d2;
+  background: #2a2722;
+  border: none;
+}
+
+.submit:disabled {
+  opacity: 0.5;
+}
+
+.retry {
+  margin-top: 16px;
+  padding: 10px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #2a2722;
+  background: transparent;
+  border: 1px solid #2a2722;
+}
+
+.errorText {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #7e2f2f;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.headerLabel {
+  font-size: 13px;
+  font-weight: 600;
+  /* Sits in the room's dark header strip. */
+  color: #d8d2c7;
+}
+
+.headerExpiry {
+  font-size: 11px;
+  color: #8f887c;
+}
+
+.nameField {
+  margin-top: 12px;
+  max-width: 240px;
+}
+
+.footer {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #8a8170;
+}

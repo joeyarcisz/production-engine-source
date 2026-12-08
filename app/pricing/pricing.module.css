@@ -1,0 +1,334 @@
+/* /pricing: the founding offer as a plain hero, its terms as a split list,
+   then the plans in aligned columns. Tokens come from the shared
+   site.module.css. */
+
+/* Two balanced lines at desktop width, like the homepage headline. */
+.offerTitle {
+  max-width: 11em;
+}
+
+.offerNote {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--iron);
+}
+
+/* Back from Stripe Checkout without paying: a quiet sheet above the offer. */
+.canceled {
+  display: grid;
+  gap: 6px;
+  max-width: 40em;
+  margin-top: 32px;
+  padding: 20px 24px 8px;
+  background: var(--sheet);
+  border: 1px solid var(--sheet-border);
+  border-radius: 10px;
+}
+
+.canceledActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+  font-size: 15px;
+}
+
+/* ─── Founding stack: a split list, like the index lists ─── */
+
+.spots {
+  margin: 28px 0 0;
+}
+
+.spotsValue {
+  display: block;
+  font-family: var(--head);
+  font-size: clamp(40px, 3.6vw, 52px);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.spotsLabel {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--iron);
+}
+
+.stack {
+  margin: 0;
+}
+
+.stackRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  padding: 22px 0 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.stackRow:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.stackTerm {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.stackValue {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stackDetail {
+  grid-column: 1;
+  max-width: 34em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--iron);
+}
+
+.stackTotal {
+  display: grid;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.stackTotal p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.stackTotalLabel {
+  font-size: 15px;
+  color: var(--iron);
+}
+
+.stackTotalValue {
+  font-family: var(--head);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.catch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 56px;
+  margin: 32px 0 0;
+}
+
+.catchItem dt {
+  font-family: var(--head);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.catchItem dd {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+/* ─── Plans ───────────────────────────────────────────── */
+
+.intervals {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 40px;
+  padding: 4px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+}
+
+.interval {
+  min-width: 104px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--iron);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.interval:hover {
+  color: var(--ink);
+}
+
+.interval[aria-pressed="true"] {
+  background: var(--ink);
+  color: #f7f2e8;
+}
+
+/* Each plan is a subgrid of five rows (name, price, description, limits,
+   action), so the same line sits at the same height in every column however
+   long a description runs. */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One plan: the card keeps its rows and rules at a readable width instead of
+   a quarter of the page. */
+.plansSingle {
+  grid-template-columns: minmax(0, 520px);
+}
+
+.plan {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  gap: 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.planName {
+  margin: 0;
+  font-family: var(--head);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.planPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 20px 0 0;
+}
+
+.planAmount {
+  font-family: var(--head);
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.planPer {
+  font-size: 15px;
+  color: var(--iron);
+}
+
+.planDescription {
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+.planLimits {
+  margin: 28px 0 0;
+}
+
+.planLimit {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+}
+
+.planLimit dt {
+  color: var(--iron);
+}
+
+.planLimit dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.planAction {
+  margin-top: 24px;
+}
+
+.plansNote {
+  margin: 40px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--iron);
+}
+
+/* ─── Responsive ──────────────────────────────────────── */
+
+/* Four columns are too narrow for a yearly price below the container's full
+   width, so the plans sit two by two until the single-column layout. */
+@media (max-width: 1199px) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 48px;
+  }
+
+  .plan:nth-child(n + 3) {
+    margin-top: 56px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .plan {
+    display: block;
+    grid-row: auto;
+  }
+
+  .plan:nth-child(n + 3) {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .catch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .stackTotal p {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stackTotalValue {
+    text-align: left;
+    font-size: 20px;
+  }
+
+  .intervals {
+    display: flex;
+  }
+
+  .interval {
+    flex: 1;
+  }
+}

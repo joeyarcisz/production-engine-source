@@ -1,0 +1,101 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+output/playwright/
+test-results/
+playwright-report/
+.playwright-cli/
+# Cached signed-in browser state primed by tests/e2e/auth.setup.ts, and the
+# seeded-tenant manifest from scripts/seed-e2e-tenants.ts. Test-tenant session
+# cookies and record ids; never committed. NOT under test-results/, which
+# Playwright wipes at the start of every run.
+playwright/.auth/
+.e2e/
+
+# agent worktrees / scratch clones kept inside the repo directory
+.codex/
+.claude/worktrees/
+/production-engine-*/
+
+# env files
+.env
+.env*.local
+
+# PE-owned knowledge base (curated rate docs: local only, not committed)
+kb/
+
+# Launch video work: HyperFrames projects and their renders. Local only, never
+# committed. These carried an ignore rule once and lost it; 102 MB of media sat
+# one `git add -A` away from the index until this restored it.
+videos/
+video-launch-elements/
+# The launch media actually lives here on disk (production-engine-media/videos
+# and production-engine-media/video-launch-elements, ~102 MB). Named explicitly
+# so it never depends on the incidental /production-engine-*/ clone rule below.
+production-engine-media/
+
+# Private business material (competitive research, hero videos, social
+# content, a credentials file). Local only, never committed.
+/Production Engine/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Benchmark evidence artifacts (kept local; scoreboards are shared out-of-band)
+bench-results/
+
+# Local agent/session working files. Never product code.
+scratchpad/
+scratchpad-envs/
+/IDEA.md
+/PAPER-CANVAS-GOAL-PROMPT.md
+
+# Dated agent research write-ups. A finding worth keeping belongs in the commit
+# message, the PR body, or the durable doc it changes, not in a report file.
+# This does NOT cover docs/agent/, which is committed project doctrine.
+docs/research/
+
+# Agent handoff packet: a working note, not durable docs. The rest of
+# docs/build-package-v2/ stays tracked.
+/docs/build-package-v2/PRODUCTION-ENGINE-BUILD-HANDOFF.md
+
+# Superseded env snapshots left behind by env-store rotation. These are real
+# secret files; the `.env*.local` rule above does not match them because the
+# timestamp suffix comes after `.local`.
+.env*.superseded-*
+
+# Agent process artifacts never enter git: spec-gate files, audit reports,
+# remediation packets, plans, and session write-ups are working notes. Keep
+# them on disk, leave them untracked.
+specs/
+docs/audit-*/
+
+# Python bytecode. .claude/scripts/check-memory-test.py imports its sibling
+# guard as a module, so running it writes a __pycache__ beside the scripts.
+__pycache__/
+*.pyc
+
+# Copied from node_modules by scripts/copy-maplibre-worker.mjs at build time.
+/public/maplibre/

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="Northstar Home Energy (Example) logo">
+  <rect width="240" height="96" rx="10" fill="#F4F1EA"/>
+  <g transform="translate(40 48)">
+    <circle r="24" fill="#12303A"/>
+    <path d="M0 -17 L4.2 -4.2 L17 0 L4.2 4.2 L0 17 L-4.2 4.2 L-17 0 L-4.2 -4.2 Z" fill="#6DC3D6"/>
+    <circle r="2.6" fill="#F4F1EA"/>
+  </g>
+  <text x="76" y="47" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2.5" fill="#12303A">NORTHSTAR</text>
+  <text x="77" y="66" font-family="Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing="4.2" fill="#3F7F8F">HOME ENERGY</text>
+  <text x="228" y="88" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="7" letter-spacing="1.5" fill="#8A8A80">EXAMPLE</text>
+</svg>

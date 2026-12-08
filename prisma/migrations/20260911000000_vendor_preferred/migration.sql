@@ -1,0 +1,2 @@
+ALTER TABLE "Vendor"
+ADD COLUMN "preferred" BOOLEAN NOT NULL DEFAULT false;
