@@ -1,0 +1,25 @@
+# Local Postgres for development. Start it with `docker compose up -d`, then
+# run `npm run setup`.
+#
+# It listens on port 5433, not 5432, so a Postgres you already run is left
+# alone, and only on this machine. The data lives in a named volume:
+# `docker compose down -v` deletes it.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: production_engine
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d production_engine"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres-data:

@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you believe you have found a security vulnerability in Production Engine, please report it by emailing intake@production-engine.com, the same address published on [production-engine.com/security](https://production-engine.com/security). Include a description of the issue, the steps to reproduce it, and its potential impact. Do not open a public GitHub issue for a security report.
+If you believe you have found a security vulnerability in Production Engine, please report it by emailing intake@production-engine.com, the same address published on [production-engine.com/security](https://production-engine.com/security), or through [GitHub's private vulnerability reporting](https://github.com/joeyarcisz/production-engine-source/security/advisories/new) for this repository. Include a description of the issue, the steps to reproduce it, and its potential impact. Do not open a public GitHub issue for a security report.
 
 We will acknowledge your report and work with you on next steps. Please give us a reasonable amount of time to investigate and address the issue before any public disclosure.
 

@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose a change by describing the production problem it solves.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The production problem
+      description: Who runs into it (producer, coordinator, crew, client, accounting) and at what point in the job.
+      placeholder: When we hold crew for a second shoot day, the coordinator has to ...
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How you handle it today
+      description: The spreadsheet, app or workaround you use now.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like Production Engine to do
+    validations:
+      required: true

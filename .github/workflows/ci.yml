@@ -100,10 +100,17 @@ jobs:
       # Deliverable.currentReviewRound and every deliverable query 500'd in
       # that window. The check compares new migrations with the base commit's
       # schema, so it needs that commit, which a shallow checkout lacks.
+      # The first push of a branch or repository has no base: GitHub sends
+      # all zeros as `before`, and fetching that fails. There are no earlier
+      # migrations to compare against then, so the check has nothing to do.
       - name: Check migrations for drops the serving deployment still reads
         env:
           MIGRATION_DROP_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          if [ -z "$MIGRATION_DROP_BASE" ] || [ "$MIGRATION_DROP_BASE" = "0000000000000000000000000000000000000000" ]; then
+            echo "No base commit to compare migrations against (first push). Skipping."
+            exit 0
+          fi
           git fetch --no-tags --depth=1 origin "$MIGRATION_DROP_BASE"
           npm run check:migration-drops
 

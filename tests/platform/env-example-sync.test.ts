@@ -198,7 +198,7 @@ test("EXCLUDED_VARS does not carry a stale entry for a var the app no longer rea
 
 test("README documents the server-managed JEV settings and rollback", () => {
   const readme = readFileSync("README.md", "utf8");
-  assert.match(readme, /`TYPESAFE_API_KEY` through the approved secret store/);
+  assert.match(readme, /`TYPESAFE_API_KEY` in the server environment/);
   assert.match(readme, /`PE_JEV_SEARCH_ENABLED=true` on the server/);
   assert.match(readme, /flag off, or set it to `false`, to restore ordinary search/);
 });

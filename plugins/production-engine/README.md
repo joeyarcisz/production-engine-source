@@ -5,13 +5,11 @@ Connects Claude Code to a Production Engine workspace through its read-only MCP 
 ## Install
 
 ```
-/plugin marketplace add joeyarcisz/production-engine
+/plugin marketplace add joeyarcisz/production-engine-source
 /plugin install production-engine@production-engine
 ```
 
 The first time Claude uses it, run `/mcp`, choose production-engine and sign in. A browser opens on Production Engine: sign in, check the workspace, and click Allow. There is no token to copy. You must be a workspace owner or admin.
-
-The repository is private, so the marketplace only resolves for accounts with read access to it.
 
 ## The Claude app
 
