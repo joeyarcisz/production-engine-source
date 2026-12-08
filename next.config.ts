@@ -112,6 +112,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  // Load unzipper from node_modules at run time instead of bundling it.
+  // exceljs pulls it in for its streaming reader, and unzipper 0.12 (the
+  // Zip Slip fix, GHSA-2756-j7rr-9464) has an S3 helper that calls
+  // require('@aws-sdk/client-s3') inside a function. That package is not
+  // installed and nothing here reaches the helper, but Turbopack resolves
+  // every require at build time and fails the build on it.
+  serverExternalPackages: ["unzipper"],
   // Turn off Turbopack's on-disk cache (.next/cache/turbopack), which Next 16.3
   // enables by default for both `next build` and `next dev`.
   //

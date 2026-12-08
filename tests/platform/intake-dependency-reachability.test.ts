@@ -45,8 +45,8 @@ test("untrusted intake uses patched XML and image parsers", () => {
   assert.match(source, /from "sharp"/);
   assert.equal(
     pkg.dependencies["fast-xml-parser"],
-    "^5.10.1",
-    "GHSA-8r6m-32jq-jx6q is reachable through uploaded DOCX/PPTX XML",
+    "^5.12.1",
+    "GHSA-8r6m-32jq-jx6q, GHSA-474x-hrwr-fgx4 and GHSA-7cfw-w2rf-f3jc are reachable through uploaded DOCX/PPTX XML",
   );
   assert.equal(
     pkg.dependencies.sharp,
@@ -103,4 +103,54 @@ test("the full production lock keeps high-advisory parser packages above patched
     [],
     "production brace-expansion must use patched 1.x, 2.x, or >=5.0.9",
   );
+});
+
+test("the full production lock keeps the December 2026 advisory packages above patched floors", () => {
+  // Each floor is the first patched version of a GitHub advisory that the
+  // public repo's Dependabot raised. Most of these packages arrive
+  // transitively through package.json overrides, so dropping an override
+  // would quietly bring a vulnerable copy back. This test makes that loud.
+  const floors: Array<{ name: string; tooLow: (version: string) => boolean; rule: string }> = [
+    {
+      name: "unzipper",
+      tooLow: (version) => !atLeast(version, "0.12.4"),
+      rule: "unzipper must be >=0.12.4 (GHSA-2756-j7rr-9464, Zip Slip)",
+    },
+    {
+      name: "glob",
+      tooLow: (version) => !atLeast(version, "14.0.6"),
+      rule: "glob must be >=14.0.6 (GHSA-c6wh-w8c3-cv3g, GHSA-qxr8-q827-836c, GHSA-3g3m-2fjr-6pw4)",
+    },
+    {
+      // 3.x and 5.x sit outside both advisories' ranges, which start at 7.0.0.
+      name: "minimatch",
+      tooLow: (version) => versionTuple(version)[0] >= 7 && !atLeast(version, "11.0.8"),
+      rule: "minimatch 7 and later must be >=11.0.8 (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249)",
+    },
+    {
+      name: "terser",
+      tooLow: (version) => versionTuple(version)[0] >= 5 && !atLeast(version, "5.51.3"),
+      rule: "terser 5 must be >=5.51.3 (GHSA-6jpm-p5cq-9q44)",
+    },
+    {
+      name: "fast-uri",
+      tooLow: (version) => versionTuple(version)[0] === 3 && !atLeast(version, "3.1.9"),
+      rule: "fast-uri 3 must be >=3.1.9 (four December 2026 advisories)",
+    },
+    {
+      name: "fast-xml-parser",
+      tooLow: (version) => !atLeast(version, "5.12.1"),
+      rule: "fast-xml-parser must be >=5.12.1 (GHSA-474x-hrwr-fgx4, GHSA-7cfw-w2rf-f3jc)",
+    },
+  ];
+
+  for (const { name, tooLow, rule } of floors) {
+    const versions = productionVersions(name);
+    assert.ok(versions.length > 0, `expected production ${name} packages in the lock`);
+    assert.deepEqual(
+      versions.filter(({ version }) => tooLow(version)),
+      [],
+      rule,
+    );
+  }
 });
