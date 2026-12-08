@@ -2206,7 +2206,12 @@ export const northstarJobExtras: ExampleJobSpec = (ctx) => {
           sourceType: "funding_milestone",
           sourceId: ctx.id("funding-delivery"),
           fundingMilestoneId: ctx.id("funding-delivery"),
-          lifecycleStage: "invoiced",
+          // Expected, the stage the milestones API writes when a milestone is
+          // created. The balance it funds is billed by EX-NS-002 above, and
+          // Project Financials counts that invoice from ClientInvoice. As
+          // `invoiced` this row billed the same $81,000 a second time, and the
+          // Wrap page read "Still Needs Billing: -$81,000.00".
+          lifecycleStage: "expected",
           label: "Final master approved milestone",
           amountCents: 8_100_000,
           occurredAt: d("2026-09-04T17:00:00.000Z"),

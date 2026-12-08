@@ -122,6 +122,9 @@ export interface DeriveEstimate {
   status: EstimateStatusLike;
   validUntil: Date | null;
   totalCents: number;
+  /** The estimate's client company (its Client record's name). */
+  clientName: string | null;
+  /** The person the estimate is addressed to (its Contact record's name). */
   contactName: string | null;
 }
 
@@ -249,6 +252,13 @@ function recommendedScenario(
   );
 }
 
+/** Two names disagree only when both are present and differ, ignoring case
+ *  and surrounding spaces. A missing name on either side is not drift. */
+function namesDiffer(a: string | null, b: string | null): boolean {
+  if (!a?.trim() || !b?.trim()) return false;
+  return a.trim().toLowerCase() !== b.trim().toLowerCase();
+}
+
 /** Heuristic: a client/deal name string that carries an unresolved data note
  *  (e.g. "Logan's Ranch / Nolan's Ranch (note: confirm correct name)"). Shared
  *  with the Live links view so name-drift is detected the same way everywhere. */
@@ -350,14 +360,17 @@ export function deriveDealLifecycle(
     drivingEst = null;
   }
 
-  // Name drift: brief client/contact vs the driving estimate's contact, or
-  // an embedded data-quality note in the client name itself.
-  const briefName = brief.clientName ?? brief.contactName ?? null;
-  const estName = drivingEst?.contactName ?? recEst?.contactName ?? null;
-  const contactDrift =
-    Boolean(estName && briefName) &&
-    estName!.trim().toLowerCase() !== briefName!.trim().toLowerCase();
-  if (contactDrift || looksLikeDataNote(brief.clientName)) {
+  // Name drift: the brief and its driving estimate name a different client
+  // company, or a different contact person, or the client name carries an
+  // embedded data-quality note. Compare like with like. This used to set the
+  // brief's client company against the estimate's contact person, which can
+  // never match, so every brief with both filled in was flagged, including the
+  // example jobs every new workspace starts with.
+  const estClient = drivingEst?.clientName ?? recEst?.clientName ?? null;
+  const estContact = drivingEst?.contactName ?? recEst?.contactName ?? null;
+  const clientDrift = namesDiffer(brief.clientName, estClient);
+  const contactDrift = namesDiffer(brief.contactName, estContact);
+  if (clientDrift || contactDrift || looksLikeDataNote(brief.clientName)) {
     flags.push(flag("name-drift"));
   }
 

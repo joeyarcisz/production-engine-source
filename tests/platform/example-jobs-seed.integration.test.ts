@@ -124,6 +124,105 @@ test("the four example jobs seed, reseed and remove cleanly", async (t) => {
       });
     });
 
+    // Still Needs Billing is approved value less invoiced value, on the Wrap
+    // and money screens. Northstar once billed its final balance twice, a
+    // client invoice and a funding milestone ledger row both `invoiced`, and
+    // every new workspace's Wrap page read -$81,000.00.
+    await t.test("no example job has billed more than its approved value", async () => {
+      const { getProjectFinancials } = await import("../../lib/project-financials");
+      await withTenant({ tenantId }, async () => {
+        for (const { projectKey } of EXAMPLE_JOB_SPECS) {
+          const f = await getProjectFinancials(exampleId(projectKey));
+          assert.ok(
+            f.remainingToBillCents >= 0,
+            `${projectKey} reads Still Needs Billing ${f.remainingToBillCents} cents: approved ${f.approvedRevenueCents}, invoiced ${f.invoicedRevenueCents}`,
+          );
+          assert.ok(
+            f.receivedRevenueCents <= f.invoicedRevenueCents,
+            `${projectKey} has received more than it invoiced`,
+          );
+        }
+      });
+    });
+
+    // The Bids page flags "Brief and estimate have different names" when a
+    // brief and its estimate disagree. It once set the brief's client company
+    // against the estimate's contact person, so every example brief was
+    // flagged on a new workspace's first visit. This reads the briefs the way
+    // app/app/project-engine/page.tsx does.
+    await t.test("no example brief is flagged for a name mismatch", async () => {
+      const { deriveDealLifecycle } = await import("../../lib/project-engine/lifecycle");
+      await withTenant({ tenantId }, async () => {
+        const briefs = await prisma.brief.findMany({
+          where: { id: { startsWith: EXAMPLE_ID_PREFIX } },
+          select: {
+            id: true,
+            status: true,
+            clientName: true,
+            projectId: true,
+            contact: { select: { name: true } },
+            scopeSnapshots: { where: { supersededById: null }, select: { id: true }, take: 1 },
+            project: { select: { id: true, name: true, phase: true, status: true, deletedAt: true } },
+            bidScenarios: {
+              select: {
+                label: true,
+                totalCents: true,
+                estimate: {
+                  select: {
+                    estimateNumber: true,
+                    status: true,
+                    validUntil: true,
+                    totalCents: true,
+                    client: { select: { name: true } },
+                    contact: { select: { name: true } },
+                  },
+                },
+              },
+            },
+          },
+        });
+        assert.ok(briefs.length > 0, "the example jobs wrote no briefs");
+        const now = new Date();
+        for (const brief of briefs) {
+          const derived = deriveDealLifecycle(
+            {
+              status: brief.status,
+              projectId: brief.projectId,
+              clientName: brief.clientName,
+              contactName: brief.contact?.name ?? null,
+              hasScopeSnapshot: brief.scopeSnapshots.length > 0,
+              project: brief.project
+                ? {
+                    id: brief.project.id,
+                    title: brief.project.name,
+                    phase: brief.project.phase ?? "",
+                    status: brief.project.status,
+                    deletedAt: brief.project.deletedAt,
+                  }
+                : null,
+              scenarios: brief.bidScenarios.map((s) => ({
+                label: s.label,
+                totalCents: s.totalCents,
+                estimate: s.estimate
+                  ? {
+                      estimateNumber: s.estimate.estimateNumber ?? "",
+                      status: s.estimate.status,
+                      validUntil: s.estimate.validUntil,
+                      totalCents: s.estimate.totalCents,
+                      clientName: s.estimate.client?.name ?? null,
+                      contactName: s.estimate.contact?.name ?? null,
+                    }
+                  : null,
+              })),
+            },
+            now,
+          );
+          const codes = derived.flags.map((flag) => flag.code);
+          assert.ok(!codes.includes("name-drift"), `${brief.id} is flagged for a name mismatch`);
+        }
+      });
+    });
+
     // The closed job was delivered, billed, paid and closed out, so its own
     // Wrap page must show every readiness check passed. A finished job that
     // fails its checks teaches a new producer that the checks are noise.

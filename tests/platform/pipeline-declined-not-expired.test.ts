@@ -24,6 +24,7 @@ function estimate(status: string, overrides: Partial<DeriveEstimate> = {}): Deri
     status,
     validUntil: null,
     totalCents: 1_250_000,
+    clientName: null,
     contactName: null,
     ...overrides,
   };

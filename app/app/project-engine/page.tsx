@@ -72,6 +72,7 @@ async function ProjectEngineLanding() {
               status: true,
               validUntil: true,
               totalCents: true,
+              client: { select: { name: true } },
               contact: { select: { name: true } },
             },
           },
@@ -109,6 +110,7 @@ async function ProjectEngineLanding() {
               status: s.estimate.status,
               validUntil: s.estimate.validUntil,
               totalCents: s.estimate.totalCents,
+              clientName: s.estimate.client?.name ?? null,
               contactName: s.estimate.contact?.name ?? null,
             }
           : null,

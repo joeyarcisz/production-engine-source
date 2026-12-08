@@ -65,6 +65,7 @@ async function ProjectEngineWorkspacePage({
               validUntil: true,
               createdAt: true,
               notes: true,
+              client: { select: { name: true } },
               contact: { select: { name: true } },
             },
           },
@@ -165,6 +166,7 @@ async function ProjectEngineWorkspacePage({
             status: s.estimate.status,
             validUntil: s.estimate.validUntil,
             totalCents: s.estimate.totalCents,
+            clientName: s.estimate.client?.name ?? null,
             contactName: s.estimate.contact?.name ?? null,
           }
         : null,
