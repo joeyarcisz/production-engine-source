@@ -210,8 +210,8 @@ are optional and every one is described in [`.env.example`](.env.example):
   optional authenticator-app two-step sign-in. No third-party auth service.
 - **A public REST API** under `/api/v1` with an OpenAPI document and webhooks,
   and an **MCP server** at `/api/mcp` with OAuth for Claude and ChatGPT.
-- **Tests**: about 6,400 unit and integration tests that start their own
-  in-process Postgres, plus Playwright end-to-end tests.
+- **Tests**: about 6,900 unit and integration tests, most of which start their
+  own in-process Postgres, plus Playwright end-to-end tests.
 
 ### Where things are
 
