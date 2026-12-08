@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+
 /**
  * The id prefix every guided-example row carries, in every tenant.
  *
@@ -140,6 +142,21 @@ export const EXCLUDE_EXAMPLE_PROJECT_WHERE = {
 } as const;
 
 /**
+ * The exact complement of {@link EXCLUDE_EXAMPLE_PROJECT_WHERE}: the example
+ * fixtures alone. A tile that leaves the examples out uses this to say how
+ * many it left out, so a zero above a list of example rows reads as "none of
+ * yours yet", not as a count that disagrees with the list. `isExample` is not
+ * nullable, so the two filters split every project with nothing left over.
+ *
+ * It carries an `OR`, so combine it under `AND` with any other project filter
+ * that has its own `OR` (OPEN_OR_CLOSED_PROJECT_WHERE does); a spread would
+ * overwrite one with the other.
+ */
+export const ONLY_EXAMPLE_PROJECT_WHERE = {
+  OR: [{ isExample: true }, { id: { startsWith: EXAMPLE_ID_PREFIX } }],
+} satisfies Prisma.ProjectWhereInput;
+
+/**
  * The label every finance surface uses for a row it is showing but not
  * counting. One string so the tag cannot drift into "Demo" on one page and
  * "Sample" on the next.
@@ -159,6 +176,51 @@ export const EXAMPLE_ROW_HINT =
 
 /** Where a producer goes to delete the whole guided example. */
 export const EXAMPLE_REMOVAL_HREF = "/app/system/workspace#guided-example";
+
+/**
+ * The muted line under a header tile that left example rows out, or null when
+ * it left none out: "+3 example" under a count, "+$9,890 example" under a
+ * money total.
+ *
+ * Every count and money tile drops the example jobs (SYNTHETIC_MONEY_RULE
+ * below), while the lists under the tiles keep them. Without this line a new
+ * workspace reads "Open: 0" or "Owed: $0" directly above a list of example
+ * orders and unpaid bills, and the tile looks broken. The big number still
+ * counts only the producer's own work; this line only says what it left out.
+ *
+ * `amount` is the raw count or cents, so a zero says nothing; `formatted` is
+ * that amount in the same format as the tile's own number.
+ */
+export function exampleTileNote(amount: number, formatted: string): string | null {
+  if (!(amount > 0)) return null;
+  return `+${formatted} ${EXAMPLE_ROW_LABEL.toLowerCase()}`;
+}
+
+/** The hover text on {@link exampleTileNote}'s line. */
+export const EXAMPLE_TILE_NOTE_HINT =
+  "Rows from the example jobs. The number above counts only your own jobs.";
+
+/**
+ * The sentence an empty "Needs attention" queue adds when the example jobs
+ * would have put something in it, or null when they would not.
+ *
+ * The queue counts the producer's own work only, so in a new workspace it reads
+ * "nothing falls due in the next 14 days" directly above a list of example
+ * bills due next week. This names what the check left out instead.
+ */
+export function exampleLeftOutDetail(
+  parts: ReadonlyArray<{ count: number; one: string; many: string }>,
+): string | null {
+  const phrases = parts
+    .filter((part) => part.count > 0)
+    .map((part) => `${part.count} ${part.count === 1 ? part.one : part.many}`);
+  if (phrases.length === 0) return null;
+  const list =
+    phrases.length === 1
+      ? phrases[0]
+      : `${phrases.slice(0, -1).join(", ")} and ${phrases[phrases.length - 1]}`;
+  return `The example jobs are left out of this check: ${list}. They are listed below.`;
+}
 
 /**
  * The split this product applies, everywhere, to fixture money.

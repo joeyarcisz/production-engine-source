@@ -12,7 +12,13 @@ import LogVendorInvoiceForm, {
 } from "@/components/vendors/LogVendorInvoiceForm";
 import { UpstreamNotice } from "@/components/vendors/CreatePanel";
 import ExampleRecordTag from "@/components/admin/ExampleRecordTag";
-import { EXCLUDE_EXAMPLE_PROJECT_WHERE } from "@/lib/example-project";
+import {
+  EXAMPLE_TILE_NOTE_HINT,
+  EXCLUDE_EXAMPLE_PROJECT_WHERE,
+  ONLY_EXAMPLE_PROJECT_WHERE,
+  exampleTileNote,
+} from "@/lib/example-project";
+import { readInvoiceTiles } from "@/lib/vendor-tiles";
 
 export const metadata = { title: "Vendor invoices · Production Engine" };
 
@@ -80,35 +86,11 @@ export default async function InvoicesQueue() {
       orderBy: { invoiceDate: "desc" },
       take: INVOICE_TABLE_WINDOW,
     }),
-    // The four header numbers, read over every vendor invoice rather than over
-    // the window above. They used to be derived from the same hundred rows that
-    // fill the lists, so a workspace past that many understated its exposure
-    // and could report "Overdue: 0" while an invoice went unpaid past its due
-    // date outside the window. Paid state is the latest status row rather than
-    // a column, so this needs rows; two integers, a date and one enum each is
-    // what keeps the read narrow enough to run over the whole table. Fixture
-    // invoices are training data, not spend, so they are dropped the same way
-    // every other money aggregate on this page drops them.
-    prisma.vendorInvoice.findMany({
-      where: {
-        purchaseOrder: {
-          project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE },
-        },
-      },
-      select: {
-        id: true,
-        amountCents: true,
-        dueDate: true,
-        paymentStatuses: {
-          orderBy: { updatedAt: "desc" },
-          take: 1,
-          select: { state: true },
-        },
-      },
-    }),
+    readInvoiceTiles(EXCLUDE_EXAMPLE_PROJECT_WHERE),
+    readInvoiceTiles(ONLY_EXAMPLE_PROJECT_WHERE),
     // Raw total for the windowing note, matched to what the (unfiltered) list
-    // above can return. exposureRows above now excludes fixture invoices for
-    // the KPI, so it can't double as the true row count anymore.
+    // above can return, examples included. The tile reads above split own
+    // jobs from examples, so neither can double as the true row count.
     prisma.vendorInvoice.count(),
     // POs that can still take an invoice. The API rejects cancelled and
     // fully-invoiced orders, so offering them here would be a dead control.
@@ -135,7 +117,7 @@ export default async function InvoicesQueue() {
     return { rows, todayIso: formatAdminDateIso(new Date()) };
   });
   if (!data) redirect("/sign-in");
-  const [rawInvoices, exposureRows, totalInvoiceCount, rawInvoiceableOrders] = data.rows;
+  const [rawInvoices, tiles, exampleTiles, totalInvoiceCount, rawInvoiceableOrders] = data.rows;
   const invoiceableOrders: InvoiceablePurchaseOrder[] = rawInvoiceableOrders.map((order) => {
     // Integer cents all the way through the subtraction; one divide at the
     // display boundary, so the remainder cannot drift by a cent.
@@ -175,19 +157,13 @@ export default async function InvoicesQueue() {
   // The header numbers describe the workspace. The lists below describe the
   // window, which is what a list is for; the note under the header says so when
   // the two can differ.
-  const allUnpaid = exposureRows.filter(
-    (invoice) => invoice.paymentStatuses[0]?.state !== "paid",
-  );
-  const unpaidCount = allUnpaid.length;
-  const overdueCount = allUnpaid.filter((invoice) => {
-    const days = daysUntil(invoice.dueDate);
-    return days !== null && days < 0;
-  }).length;
-  const readyCount = allUnpaid.filter(
-    (invoice) => invoice.paymentStatuses[0]?.state === "scheduled",
-  ).length;
-  const totalUnpaid =
-    allUnpaid.reduce((sum, invoice) => sum + invoice.amountCents, 0) / 100;
+  const unpaidCount = tiles.unpaid;
+  const overdueCount = tiles.overdue;
+  const readyCount = tiles.ready;
+  const totalUnpaid = tiles.owedCents / 100;
+  const countNote = (count: number) => exampleTileNote(count, count.toString());
+  const dollarsNote = (cents: number) =>
+    exampleTileNote(cents, formatDollars(cents / 100) ?? "$0");
   const windowed = totalInvoiceCount > invoices.length;
 
   const unpaid = invoices.filter((invoice) => invoice.paymentStatus?.state !== "paid");
@@ -206,10 +182,10 @@ export default async function InvoicesQueue() {
             </h1>
           </div>
           <dl className="grid grid-cols-4 gap-3 text-right">
-            <Metric label="Unpaid" value={unpaidCount.toString()} tone="text-amber-300" />
-            <Metric label="Overdue" value={overdueCount.toString()} tone={overdueCount > 0 ? "text-red-300" : "text-green-300"} />
-            <Metric label="Ready" value={readyCount.toString()} tone="text-green-300" />
-            <Metric label="Owed" value={formatDollars(totalUnpaid) ?? "$0"} />
+            <Metric label="Unpaid" value={unpaidCount.toString()} tone="text-amber-300" exampleNote={countNote(exampleTiles.unpaid)} />
+            <Metric label="Overdue" value={overdueCount.toString()} tone={overdueCount > 0 ? "text-red-300" : "text-green-300"} exampleNote={countNote(exampleTiles.overdue)} />
+            <Metric label="Ready" value={readyCount.toString()} tone="text-green-300" exampleNote={countNote(exampleTiles.ready)} />
+            <Metric label="Owed" value={formatDollars(totalUnpaid) ?? "$0"} exampleNote={dollarsNote(exampleTiles.owedCents)} />
           </dl>
         </header>
 
@@ -385,11 +361,27 @@ function Signal({ title, items, tone = "text-steel" }: { title: string; items: s
   );
 }
 
-function Metric({ label, value, tone = "text-steel" }: { label: string; value: string; tone?: string }) {
+function Metric({
+  label,
+  value,
+  tone = "text-steel",
+  exampleNote = null,
+}: {
+  label: string;
+  value: string;
+  tone?: string;
+  /** What the number left out of the example jobs, from exampleTileNote. */
+  exampleNote?: string | null;
+}) {
   return (
     <div>
       <dt className="text-[10px] uppercase tracking-widest text-muted">{label}</dt>
       <dd className={`mt-1 font-[family-name:var(--font-heading)] text-lg tabular-nums ${tone}`}>{value}</dd>
+      {exampleNote ? (
+        <dd className="mt-0.5 text-[10px] uppercase tracking-widest text-muted" title={EXAMPLE_TILE_NOTE_HINT}>
+          {exampleNote}
+        </dd>
+      ) : null}
     </div>
   );
 }

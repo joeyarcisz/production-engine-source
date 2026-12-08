@@ -13,7 +13,13 @@ import { runPageInTenantScope } from "@/lib/page-tenant";
 import { AdminPaperPage } from "@/components/admin/AdminPaper";
 import IssuePurchaseOrderButton from "@/components/admin/IssuePurchaseOrderButton";
 import ExampleRecordTag from "@/components/admin/ExampleRecordTag";
-import { EXCLUDE_EXAMPLE_PROJECT_WHERE } from "@/lib/example-project";
+import {
+  EXAMPLE_TILE_NOTE_HINT,
+  EXCLUDE_EXAMPLE_PROJECT_WHERE,
+  ONLY_EXAMPLE_PROJECT_WHERE,
+  exampleTileNote,
+} from "@/lib/example-project";
+import { readCommitmentTiles } from "@/lib/vendor-tiles";
 import BookVendorForm from "@/components/vendors/BookVendorForm";
 import { UpstreamNotice } from "@/components/vendors/CreatePanel";
 
@@ -63,30 +69,8 @@ export default async function CommitmentsQueue() {
       orderBy: { updatedAt: "desc" },
       take: COMMITMENT_TABLE_WINDOW,
     }),
-    // The three header numbers, each read over every commitment rather than
-    // over the window above. They used to be derived from the same hundred
-    // rows that fill the lists, so a workspace past that many understated what
-    // it had committed and, worse, reported "Needs PO: 0" while an unauthorized
-    // booking sat outside the window. A warning light wired to the newest
-    // hundred rows is not a warning light.
-    prisma.vendorCommitment.count({
-      where: {
-        project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE },
-        status: { in: ["booked", "active"] },
-      },
-    }),
-    prisma.vendorCommitment.count({
-      where: {
-        project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE },
-        status: { not: "cancelled" },
-        // No PO at all, which is what the list below means by needs one.
-        purchaseOrders: { none: {} },
-      },
-    }),
-    prisma.vendorCommitment.aggregate({
-      _sum: { rateCents: true },
-      where: { project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE } },
-    }),
+    readCommitmentTiles(EXCLUDE_EXAMPLE_PROJECT_WHERE),
+    readCommitmentTiles(ONLY_EXAMPLE_PROJECT_WHERE),
     // Row-count for the windowing note below, not a KPI: it has to match what
     // the (unfiltered) list query can return, examples included, or "windowed"
     // could read false while rows past the window still exist.
@@ -104,9 +88,8 @@ export default async function CommitmentsQueue() {
   if (!data) redirect("/sign-in");
   const [
     rawCommitments,
-    liveCount,
-    needsPoCount,
-    committedTotal,
+    tiles,
+    exampleTiles,
     commitmentCount,
     vendorOptions,
     projectOptions,
@@ -130,7 +113,12 @@ export default async function CommitmentsQueue() {
   // The header numbers describe the workspace. The lists below describe the
   // window, which is what a list is for; the note under the header says so when
   // the two can differ.
-  const committedValue = (committedTotal._sum.rateCents ?? 0) / 100;
+  const liveCount = tiles.live;
+  const needsPoCount = tiles.needsPo;
+  const committedValue = tiles.committedCents / 100;
+  const countNote = (count: number) => exampleTileNote(count, count.toString());
+  const dollarsNote = (cents: number) =>
+    exampleTileNote(cents, formatDollars(cents / 100) ?? "$0");
   const windowed = commitmentCount > commitments.length;
 
   const liveCommitments = commitments.filter((c) => c.status === "booked" || c.status === "active");
@@ -146,9 +134,9 @@ export default async function CommitmentsQueue() {
             </h1>
           </div>
           <dl className="grid grid-cols-3 gap-3 text-right">
-            <Metric label="Live" value={liveCount.toString()} tone="text-amber-300" />
-            <Metric label="Needs PO" value={needsPoCount.toString()} tone={needsPoCount > 0 ? "text-red-300" : "text-green-300"} />
-            <Metric label="Committed" value={formatDollars(committedValue) ?? "$0"} />
+            <Metric label="Live" value={liveCount.toString()} tone="text-amber-300" exampleNote={countNote(exampleTiles.live)} />
+            <Metric label="Needs PO" value={needsPoCount.toString()} tone={needsPoCount > 0 ? "text-red-300" : "text-green-300"} exampleNote={countNote(exampleTiles.needsPo)} />
+            <Metric label="Committed" value={formatDollars(committedValue) ?? "$0"} exampleNote={dollarsNote(exampleTiles.committedCents)} />
           </dl>
         </header>
 
@@ -340,11 +328,27 @@ function Signal({ title, items, tone = "text-steel" }: { title: string; items: s
   );
 }
 
-function Metric({ label, value, tone = "text-steel" }: { label: string; value: string; tone?: string }) {
+function Metric({
+  label,
+  value,
+  tone = "text-steel",
+  exampleNote = null,
+}: {
+  label: string;
+  value: string;
+  tone?: string;
+  /** What the number left out of the example jobs, from exampleTileNote. */
+  exampleNote?: string | null;
+}) {
   return (
     <div>
       <dt className="text-[10px] uppercase tracking-widest text-muted">{label}</dt>
       <dd className={`mt-1 font-[family-name:var(--font-heading)] text-xl tabular-nums ${tone}`}>{value}</dd>
+      {exampleNote ? (
+        <dd className="mt-0.5 text-[10px] uppercase tracking-widest text-muted" title={EXAMPLE_TILE_NOTE_HINT}>
+          {exampleNote}
+        </dd>
+      ) : null}
     </div>
   );
 }

@@ -6,7 +6,8 @@ import { TrafficNav } from "@/components/admin/traffic/TrafficUi";
 import { AdminPaperPage } from "@/components/admin/AdminPaper";
 import { EmptyState } from "@/components/app/EmptyState";
 import ExampleRecordTag from "@/components/admin/ExampleRecordTag";
-import { EXCLUDE_EXAMPLE_PROJECT_WHERE } from "@/lib/example-project";
+import { EXAMPLE_ROW_LABEL } from "@/lib/example-project";
+import { postTileExampleNote, postTileWheres } from "@/lib/post-tiles";
 import { OPEN_OR_CLOSED_PROJECT_WHERE } from "@/lib/project-phase";
 
 export const metadata = { title: "Post · Production Engine" };
@@ -15,9 +16,11 @@ interface TileProps {
   label: string;
   value: string;
   urgent?: boolean;
+  /** Example rows this tile's number leaves out, e.g. "+3 example". */
+  exampleNote?: string | null;
 }
 
-function Tile({ label, value, urgent = false }: TileProps) {
+function Tile({ label, value, urgent = false, exampleNote = null }: TileProps) {
   const valueColor = urgent ? "text-red-300" : "text-steel";
   return (
     <div className="border border-card-border rounded-md p-4 bg-card">
@@ -29,53 +32,49 @@ function Tile({ label, value, urgent = false }: TileProps) {
       >
         {value}
       </p>
+      {exampleNote ? (
+        <p
+          className="mt-1 font-[family-name:var(--font-heading)] text-[10px] uppercase tracking-widest text-muted"
+          title="Rows from the guided example. The number above counts only your own jobs."
+        >
+          {exampleNote}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 async function TrafficQueue() {
   const now = new Date();
-  const thirtyDaysOut = new Date(now.getTime() + 30 * 86_400_000);
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 86_400_000);
+  // The four tiles below are workspace KPIs, not the lists under them, so
+  // their numbers drop the guided example's own version/QC/rights/delivery
+  // rows the same way every other money-or-count aggregate drops them; the
+  // lists further down keep those rows and tag them. Each tile also counts the
+  // example rows it dropped, with the same window and project rule
+  // (lib/post-tiles.ts), and shows that count under its number.
+  const real = postTileWheres("real", now);
+  const example = postTileWheres("example", now);
 
   const [
-    versionsByStatus,
+    totalVersions,
     openQCPasses,
     rightsExpiringSoon,
     recentDeliveriesCount,
+    exampleVersions,
+    exampleOpenQCPasses,
+    exampleRightsExpiringSoon,
+    exampleRecentDeliveries,
     recentDeliveries,
     upcomingExpirations,
   ] = await Promise.all([
-    // The four tiles below are workspace KPIs, not the lists under them, so
-    // the guided example's own version/QC/rights/delivery rows are dropped
-    // here the same way every other money-or-count aggregate drops them; the
-    // lists further down keep those rows and tag them.
-    prisma.versionVariant.groupBy({
-      by: ["status"],
-      _count: true,
-      where: { project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE } },
-    }),
-    prisma.qCPass.count({
-      where: {
-        result: "pending",
-        versionVariant: { project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE } },
-      },
-    }),
-    // Rights outlive the job: a closed job's windows still run out.
-    prisma.rightsWindow.count({
-      where: {
-        project: { ...OPEN_OR_CLOSED_PROJECT_WHERE, ...EXCLUDE_EXAMPLE_PROJECT_WHERE },
-        endsAt: { gte: now, lte: thirtyDaysOut },
-      },
-    }),
-    prisma.deliveryReceipt.count({
-      where: {
-        deliveredAt: { gte: sevenDaysAgo },
-        trafficPackage: {
-          versionVariant: { project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE } },
-        },
-      },
-    }),
+    prisma.versionVariant.count({ where: real.versions }),
+    prisma.qCPass.count({ where: real.openQCPasses }),
+    prisma.rightsWindow.count({ where: real.rightsExpiringSoon }),
+    prisma.deliveryReceipt.count({ where: real.deliveriesLast7d }),
+    prisma.versionVariant.count({ where: example.versions }),
+    prisma.qCPass.count({ where: example.openQCPasses }),
+    prisma.rightsWindow.count({ where: example.rightsExpiringSoon }),
+    prisma.deliveryReceipt.count({ where: example.deliveriesLast7d }),
     prisma.deliveryReceipt.findMany({
       where: {
         trafficPackage: {
@@ -117,10 +116,7 @@ async function TrafficQueue() {
     }),
   ]);
 
-  const totalVersions = versionsByStatus.reduce(
-    (sum, row) => sum + row._count,
-    0,
-  );
+  const note = (count: number) => postTileExampleNote(count, EXAMPLE_ROW_LABEL);
 
   return (
     <AdminPaperPage width="wide">
@@ -138,16 +134,26 @@ async function TrafficQueue() {
 
       <section className="mb-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Tile label="Total versions" value={totalVersions.toString()} />
-          <Tile label="Open QC passes" value={openQCPasses.toString()} />
+          <Tile
+            label="Total versions"
+            value={totalVersions.toString()}
+            exampleNote={note(exampleVersions)}
+          />
+          <Tile
+            label="Open QC passes"
+            value={openQCPasses.toString()}
+            exampleNote={note(exampleOpenQCPasses)}
+          />
           <Tile
             label="Rights expiring 30d"
             value={rightsExpiringSoon.toString()}
             urgent={rightsExpiringSoon > 0}
+            exampleNote={note(exampleRightsExpiringSoon)}
           />
           <Tile
             label="Deliveries last 7d"
             value={recentDeliveriesCount.toString()}
+            exampleNote={note(exampleRecentDeliveries)}
           />
         </div>
       </section>
@@ -158,8 +164,8 @@ async function TrafficQueue() {
         </h2>
         {recentDeliveries.length === 0 ? (
           <EmptyState
-            title="Nothing delivered in the last seven days."
-            detail="A delivery confirmation is written when you record that a version went out: which cut, to which destination, on what date. Deliveries older than a week drop off this list. Open a deliverable on a project's Post page to log one."
+            title="Nothing delivered yet."
+            detail="A delivery confirmation is written when you record that a version went out: which cut, to which destination, on what date. This list shows the ten most recent. Open a deliverable on a project's Post page to log one."
             action={{ label: "Projects", href: "/app/production/projects" }}
           />
         ) : (

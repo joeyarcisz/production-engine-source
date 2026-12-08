@@ -12,6 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { startDatabase } from "./helpers/ephemeral-db";
+import type { PostTileWheres } from "../../lib/post-tiles";
 
 test("the four example jobs seed, reseed and remove cleanly", async (t) => {
   const db = await startDatabase();
@@ -410,6 +411,103 @@ test("the four example jobs seed, reseed and remove cleanly", async (t) => {
         after.slice(1).every((a) => !a.id.startsWith(EXAMPLE_ID_PREFIX)),
         "the reseed should leave the producer's rebuilt alerts in place",
       );
+    });
+
+    // The Post page's four tiles leave the example rows out of their numbers
+    // and show how many they left out underneath. That only reads true if the
+    // real and example filters split each tile's rows exactly: nothing counted
+    // twice, nothing dropped by both. A fresh signup holds only example jobs,
+    // so the example side must carry the versions and the deliveries the jobs
+    // seed two days back, which is what the tiles read as 0 with no note.
+    await t.test("the Post tiles split every row between real and example", async () => {
+      const { postTileWheres } = await import("../../lib/post-tiles");
+      const { OPEN_OR_CLOSED_PROJECT_WHERE } = await import("../../lib/project-phase");
+      const now = new Date();
+      const real = postTileWheres("real", now);
+      const example = postTileWheres("example", now);
+      // The same windows and job rules with no example filter at all.
+      const all: PostTileWheres = {
+        versions: { project: { deletedAt: null } },
+        openQCPasses: { result: "pending", versionVariant: { project: { deletedAt: null } } },
+        rightsExpiringSoon: {
+          project: OPEN_OR_CLOSED_PROJECT_WHERE,
+          endsAt: real.rightsExpiringSoon.endsAt,
+        },
+        deliveriesLast7d: {
+          deliveredAt: real.deliveriesLast7d.deliveredAt,
+          trafficPackage: { versionVariant: { project: { deletedAt: null } } },
+        },
+      };
+      const counts = await withTenant({ tenantId }, async () => {
+        const tally = async (w: PostTileWheres) => ({
+          versions: await prisma.versionVariant.count({ where: w.versions }),
+          openQCPasses: await prisma.qCPass.count({ where: w.openQCPasses }),
+          rightsExpiringSoon: await prisma.rightsWindow.count({ where: w.rightsExpiringSoon }),
+          deliveriesLast7d: await prisma.deliveryReceipt.count({ where: w.deliveriesLast7d }),
+        });
+        return { real: await tally(real), example: await tally(example), all: await tally(all) };
+      });
+      for (const tile of ["versions", "openQCPasses", "rightsExpiringSoon", "deliveriesLast7d"] as const) {
+        assert.equal(
+          counts.real[tile] + counts.example[tile],
+          counts.all[tile],
+          `${tile}: real ${counts.real[tile]} + example ${counts.example[tile]} should equal every row, ${counts.all[tile]}`,
+        );
+      }
+      assert.ok(counts.example.versions > 0, "the example jobs should give the Total versions tile a note");
+      assert.ok(
+        counts.example.deliveriesLast7d > 0,
+        "the example deliveries seeded two days back should give the Deliveries last 7d tile a note",
+      );
+      t.diagnostic(`Post tiles in a fresh workspace: ${JSON.stringify(counts)}`);
+    });
+
+    // The same split for the three vendor pages' header numbers, read through
+    // the readers the pages themselves call. Every count and every cent has to
+    // land on exactly one side, and a fresh signup's example jobs have to put
+    // something under the numbers that used to read 0 above their lists.
+    await t.test("the vendor page tiles split every row between real and example", async () => {
+      const { readPoTiles, readCommitmentTiles, readInvoiceTiles } = await import("../../lib/vendor-tiles");
+      const { EXCLUDE_EXAMPLE_PROJECT_WHERE, ONLY_EXAMPLE_PROJECT_WHERE } = await import(
+        "../../lib/example-project"
+      );
+      const sides = { real: EXCLUDE_EXAMPLE_PROJECT_WHERE, example: ONLY_EXAMPLE_PROJECT_WHERE, all: {} };
+      const read = async (where: (typeof sides)[keyof typeof sides]) => ({
+        po: await readPoTiles(where),
+        commitments: await readCommitmentTiles(where),
+        invoices: await readInvoiceTiles(where),
+        // Crew pay's two counted claims, with the same filters the page uses.
+        ready: await prisma.payrollCloseout.count({ where: { state: "timecards_final", project: where } }),
+        issued: await prisma.payrollCloseout.count({ where: { state: "payroll_issued", project: where } }),
+      });
+      const counts = await withTenant({ tenantId }, async () => ({
+        real: await read(sides.real),
+        example: await read(sides.example),
+        all: await read(sides.all),
+      }));
+      type Tally = Awaited<ReturnType<typeof read>>;
+      const flat = (tally: Tally): Record<string, number> => ({
+        ...Object.fromEntries(Object.entries(tally.po).map(([k, v]) => [`po.${k}`, v])),
+        ...Object.fromEntries(Object.entries(tally.commitments).map(([k, v]) => [`commitments.${k}`, v])),
+        ...Object.fromEntries(Object.entries(tally.invoices).map(([k, v]) => [`invoices.${k}`, v])),
+        ready: tally.ready,
+        issued: tally.issued,
+      });
+      const real = flat(counts.real);
+      const example = flat(counts.example);
+      const all = flat(counts.all);
+      for (const key of Object.keys(all)) {
+        assert.equal(
+          real[key] + example[key],
+          all[key],
+          `${key}: real ${real[key]} + example ${example[key]} should equal every row, ${all[key]}`,
+        );
+        assert.equal(real[key], 0, `${key}: a fresh signup has no jobs of its own, so its own count is 0`);
+      }
+      for (const key of ["po.open", "po.authorizedCents", "commitments.live", "commitments.committedCents", "invoices.unpaid", "invoices.owedCents", "ready"]) {
+        assert.ok(example[key] > 0, `${key}: the example jobs should give this number a note`);
+      }
+      t.diagnostic(`Vendor and crew pay tiles in a fresh workspace: ${JSON.stringify(example)}`);
     });
 
     await t.test("removal takes every example row back out", async () => {

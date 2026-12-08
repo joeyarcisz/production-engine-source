@@ -8,7 +8,13 @@ import { runPageInTenantScope } from "@/lib/page-tenant";
 import { AdminPaperPage } from "@/components/admin/AdminPaper";
 import CancelPurchaseOrderButton from "@/components/admin/CancelPurchaseOrderButton";
 import ExampleRecordTag from "@/components/admin/ExampleRecordTag";
-import { EXCLUDE_EXAMPLE_PROJECT_WHERE } from "@/lib/example-project";
+import {
+  EXAMPLE_TILE_NOTE_HINT,
+  EXCLUDE_EXAMPLE_PROJECT_WHERE,
+  ONLY_EXAMPLE_PROJECT_WHERE,
+  exampleTileNote,
+} from "@/lib/example-project";
+import { readPoTiles } from "@/lib/vendor-tiles";
 import IssuePurchaseOrderForm, {
   type UncoveredCommitment,
 } from "@/components/vendors/IssuePurchaseOrderForm";
@@ -66,46 +72,11 @@ export default async function PurchaseOrdersQueue() {
       orderBy: { issuedAt: "desc" },
       take: PO_TABLE_WINDOW,
     }),
-    // The four numbers in the header, each read over every purchase order the
-    // workspace has rather than over the window above. They used to be summed
-    // from the same hundred rows that fill the table, so a workspace past that
-    // many understated its authorized spend, understated what had been
-    // invoiced against it, and, worst of the four, reported "Over: 0" while
-    // an over-invoiced PO sat outside the window. A warning light wired to the
-    // newest hundred rows is not a warning light.
-    prisma.purchaseOrder.aggregate({
-      _sum: { amountCents: true },
-      where: { project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE } },
-    }),
-    prisma.vendorInvoice.aggregate({
-      _sum: { amountCents: true },
-      where: {
-        purchaseOrder: {
-          project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE },
-        },
-      },
-    }),
-    prisma.purchaseOrder.count({
-      where: {
-        project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE },
-        status: { in: ["issued", "partially_invoiced"] },
-      },
-    }),
-    // Over-authorization is a comparison, not a column, so it needs rows. Two
-    // integers each, which is what keeps this read narrow enough to run over
-    // the whole table. Example fixtures are training data, not spend, so they
-    // are dropped here the same way the sums above drop them.
-    prisma.purchaseOrder.findMany({
-      where: { project: { deletedAt: null, ...EXCLUDE_EXAMPLE_PROJECT_WHERE } },
-      select: {
-        id: true,
-        amountCents: true,
-        invoices: { select: { amountCents: true } },
-      },
-    }),
+    readPoTiles(EXCLUDE_EXAMPLE_PROJECT_WHERE),
+    readPoTiles(ONLY_EXAMPLE_PROJECT_WHERE),
     // Raw total for the windowing note, matched to what the (unfiltered) list
-    // above can return. coverageRows above excludes examples for the KPI, so
-    // it no longer tracks the true row count and can't be reused here.
+    // above can return, examples included. The tile reads above split own
+    // jobs from examples, so neither can double as the true row count.
     prisma.purchaseOrder.count({ where: { project: { deletedAt: null } } }),
     // Bookings with no live PO behind them. A PO cannot be invented here: the
     // API requires a commitmentId, because a PO is the authorization of a
@@ -130,10 +101,8 @@ export default async function PurchaseOrdersQueue() {
   if (!data) redirect("/sign-in");
   const [
     rawOrders,
-    authorizedTotal,
-    invoicedTotal,
-    openOrderCount,
-    coverageRows,
+    tiles,
+    exampleTiles,
     totalOrderCount,
     rawUncovered,
   ] = data;
@@ -165,13 +134,13 @@ export default async function PurchaseOrdersQueue() {
   // The header numbers describe the workspace. The three lists below describe
   // the window, which is what a list is for; the note under the header says so
   // when the two can differ.
-  const overAuthorizedCount = coverageRows.filter(
-    (row) =>
-      row.invoices.reduce((sum, invoice) => sum + invoice.amountCents, 0) >
-      row.amountCents,
-  ).length;
-  const authorizedValue = (authorizedTotal._sum.amountCents ?? 0) / 100;
-  const invoicedValue = (invoicedTotal._sum.amountCents ?? 0) / 100;
+  const overAuthorizedCount = tiles.over;
+  const openOrderCount = tiles.open;
+  const authorizedValue = tiles.authorizedCents / 100;
+  const invoicedValue = tiles.invoicedCents / 100;
+  const dollarsNote = (cents: number) =>
+    exampleTileNote(cents, formatDollars(cents / 100) ?? "$0");
+  const countNote = (count: number) => exampleTileNote(count, count.toString());
   const windowed = totalOrderCount > orders.length;
 
   const overAuthorized = orders.filter((order) => invoiceTotal(order) > order.amount);
@@ -186,10 +155,10 @@ export default async function PurchaseOrdersQueue() {
             </h1>
           </div>
           <dl className="grid grid-cols-4 gap-3 text-right">
-            <Metric label="Open" value={openOrderCount.toString()} tone="text-amber-300" />
-            <Metric label="Over" value={overAuthorizedCount.toString()} tone={overAuthorizedCount > 0 ? "text-red-300" : "text-green-300"} />
-            <Metric label="Authorized" value={formatDollars(authorizedValue) ?? "$0"} />
-            <Metric label="Invoiced" value={formatDollars(invoicedValue) ?? "$0"} />
+            <Metric label="Open" value={openOrderCount.toString()} tone="text-amber-300" exampleNote={countNote(exampleTiles.open)} />
+            <Metric label="Over" value={overAuthorizedCount.toString()} tone={overAuthorizedCount > 0 ? "text-red-300" : "text-green-300"} exampleNote={countNote(exampleTiles.over)} />
+            <Metric label="Authorized" value={formatDollars(authorizedValue) ?? "$0"} exampleNote={dollarsNote(exampleTiles.authorizedCents)} />
+            <Metric label="Invoiced" value={formatDollars(invoicedValue) ?? "$0"} exampleNote={dollarsNote(exampleTiles.invoicedCents)} />
           </dl>
         </header>
 
@@ -383,11 +352,27 @@ function Signal({ title, items, tone = "text-steel" }: { title: string; items: s
   );
 }
 
-function Metric({ label, value, tone = "text-steel" }: { label: string; value: string; tone?: string }) {
+function Metric({
+  label,
+  value,
+  tone = "text-steel",
+  exampleNote = null,
+}: {
+  label: string;
+  value: string;
+  tone?: string;
+  /** What the number left out of the example jobs, from exampleTileNote. */
+  exampleNote?: string | null;
+}) {
   return (
     <div>
       <dt className="text-[10px] uppercase tracking-widest text-muted">{label}</dt>
       <dd className={`mt-1 font-[family-name:var(--font-heading)] text-lg tabular-nums ${tone}`}>{value}</dd>
+      {exampleNote ? (
+        <dd className="mt-0.5 text-[10px] uppercase tracking-widest text-muted" title={EXAMPLE_TILE_NOTE_HINT}>
+          {exampleNote}
+        </dd>
+      ) : null}
     </div>
   );
 }

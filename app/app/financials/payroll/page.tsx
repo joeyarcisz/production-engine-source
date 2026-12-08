@@ -4,7 +4,9 @@ import { prisma } from "@/lib/prisma";
 import {
   EXAMPLE_ROW_LABEL,
   EXCLUDE_EXAMPLE_PROJECT_WHERE,
+  exampleLeftOutDetail,
   isSyntheticMoneyProject,
+  ONLY_EXAMPLE_PROJECT_WHERE,
   withExampleTag,
 } from "@/lib/example-project";
 import { redirect } from "next/navigation";
@@ -54,8 +56,15 @@ function timecardNote(progress: TimecardProgress | undefined): string | null {
 const CLOSEOUT_WINDOW = 20;
 
 async function PayrollPage() {
-  const [ap, closeouts, readyCount, issuedCount, openCloseoutCount] =
-    await Promise.all([
+  const [
+    ap,
+    closeouts,
+    readyCount,
+    issuedCount,
+    openCloseoutCount,
+    exampleReadyCount,
+    exampleIssuedCount,
+  ] = await Promise.all([
     computeAP(),
     prisma.payrollCloseout.findMany({
       where: { state: { not: "closed" } },
@@ -88,6 +97,16 @@ async function PayrollPage() {
       where: { state: "payroll_issued", project: EXCLUDE_EXAMPLE_PROJECT_WHERE },
     }),
     prisma.payrollCloseout.count({ where: { state: { not: "closed" } } }),
+    // The same two counted claims over the example jobs alone. They never
+    // enter the queue; an empty queue uses them to say what it left out,
+    // because "no job is waiting to close out" over two example jobs ready
+    // for payroll reads as a page that cannot count.
+    prisma.payrollCloseout.count({
+      where: { state: "timecards_final", project: ONLY_EXAMPLE_PROJECT_WHERE },
+    }),
+    prisma.payrollCloseout.count({
+      where: { state: "payroll_issued", project: ONLY_EXAMPLE_PROJECT_WHERE },
+    }),
   ]);
 
   const timecardProgress = await timecardProgressByProject(
@@ -97,6 +116,8 @@ async function PayrollPage() {
   const crewRows = ap.rows.filter((row) => row.kind === "crew");
   const overdueCrew = crewRows.filter((row) => row.daysPastDue > 0);
   // Rendered lists, which show the window. The counts above are the claim.
+  // Kept as the donor derives them (payroll-money-donor-parity.test.ts); the
+  // headline below reads the counts instead, because these keep the examples.
   const readyCloseouts = closeouts.filter((row) => row.state === "timecards_final");
   const issuedCloseouts = closeouts.filter((row) => row.state === "payroll_issued");
   const windowed = openCloseoutCount > closeouts.length;
@@ -162,11 +183,29 @@ async function PayrollPage() {
   // Unpaid crew is the headline condition, not overdue crew: crew invoices
   // carry no due date, so daysPastDue is always 0 and an "on track" headline
   // printed over outstanding crew pay is simply false.
+  //
+  // The headline is a counted claim, so it reads the producer's own jobs only,
+  // the same as the queue under it. It used to count the rendered list, which
+  // keeps the example jobs, so a new workspace read "Crew payments need
+  // attention" directly above "No crew payments need attention right now".
+  const ownCloseouts = closeouts.filter((row) => !isSyntheticMoneyProject(row.project));
   const statusHeadline = payrollStatusHeadline({
     unpaidCrewInvoices: crewRows.length,
-    closeoutsReadyToIssue: readyCloseouts.length,
-    payrollRecords: closeouts.length + crewRows.length,
+    closeoutsReadyToIssue: readyCount,
+    payrollRecords: ownCloseouts.length + crewRows.length,
   });
+  const exampleLeftOut = exampleLeftOutDetail([
+    {
+      count: exampleReadyCount,
+      one: "closeout ready for payroll",
+      many: "closeouts ready for payroll",
+    },
+    {
+      count: exampleIssuedCount,
+      one: "paid job ready to close out",
+      many: "paid jobs ready to close out",
+    },
+  ]);
 
   const payrollTimeline: TimelineGroup[] = [
     {
@@ -250,12 +289,16 @@ async function PayrollPage() {
         emptyTitle={
           noCrewPayHistory
             ? "No crew pay activity yet."
-            : "No crew payments need attention right now."
+            : exampleLeftOut
+              ? "None of your crew payments need attention right now."
+              : "No crew payments need attention right now."
         }
         emptyDetail={
           noCrewPayHistory
             ? "Book crew on a project. Once that project wraps, its payroll closeout and every crew invoice on it arrive here."
-            : "No job is waiting to close out, and no crew invoice is unpaid."
+            : exampleLeftOut
+              ? `No job of yours is waiting to close out, and no crew invoice is unpaid. ${exampleLeftOut}`
+              : "No job is waiting to close out, and no crew invoice is unpaid."
         }
       />
 

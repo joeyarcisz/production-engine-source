@@ -1,8 +1,10 @@
 import { computeAP } from "@/lib/ap-aging";
 import { prisma } from "@/lib/prisma";
 import {
+  exampleLeftOutDetail,
   EXCLUDE_EXAMPLE_PROJECT_WHERE,
   isSyntheticMoneyProject,
+  ONLY_EXAMPLE_PROJECT_WHERE,
   withExampleTag,
 } from "@/lib/example-project";
 import type { Prisma } from "@prisma/client";
@@ -70,6 +72,21 @@ function daysUntil(date: Date | null): number | null {
   return Math.ceil((date.getTime() - Date.now()) / MS_PER_DAY);
 }
 
+/** Billed past the approved amount: the queue's "over budget" claim. */
+function isOverApproved(po: {
+  amountCents: number;
+  invoices: ReadonlyArray<{ amountCents: number }>;
+}): boolean {
+  const invoiced = po.invoices.reduce((sum, invoice) => sum + invoice.amountCents, 0);
+  return invoiced > po.amountCents;
+}
+
+/** Falls due today or within DUE_SOON_DAYS: the queue's "due soon" claim. */
+function isDueSoon(entry: { dueDate: Date | null }): boolean {
+  const days = daysUntil(entry.dueDate);
+  return days != null && days >= 0 && days <= DUE_SOON_DAYS;
+}
+
 async function ProcurementPage({
   searchParams,
 }: {
@@ -100,6 +117,19 @@ async function ProcurementPage({
     project: EXCLUDE_EXAMPLE_PROJECT_WHERE,
   };
 
+  // The same two counted claims over the example jobs alone. They never enter
+  // the queue; an empty queue uses them to say what it left out, because
+  // "nothing falls due in the next 14 days" over a list of example bills due
+  // next week reads as a page that cannot count.
+  const examplePoWhere: Prisma.PurchaseOrderWhereInput = {
+    ...openPoWhere,
+    project: ONLY_EXAMPLE_PROJECT_WHERE,
+  };
+  const exampleCommitmentWhere: Prisma.CommitmentLedgerEntryWhereInput = {
+    ...commitmentWhere,
+    project: ONLY_EXAMPLE_PROJECT_WHERE,
+  };
+
   const [
     ap,
     openPurchaseOrders,
@@ -107,6 +137,8 @@ async function ProcurementPage({
     commitmentCount,
     allOpenPurchaseOrders,
     dueSoonEntries,
+    exampleOpenPurchaseOrders,
+    exampleDueSoonEntries,
   ] = await Promise.all([
     computeAP(),
     prisma.purchaseOrder.findMany({
@@ -160,6 +192,14 @@ async function ProcurementPage({
         project: { select: { id: true, isExample: true } },
       },
     }),
+    prisma.purchaseOrder.findMany({
+      where: examplePoWhere,
+      select: { amountCents: true, invoices: { select: { amountCents: true } } },
+    }),
+    prisma.commitmentLedgerEntry.findMany({
+      where: { ...exampleCommitmentWhere, dueDate: dueSoonBounds() },
+      select: { dueDate: true },
+    }),
   ]);
 
   const duePages = pageCount(commitmentCount, DUE_ROWS);
@@ -187,19 +227,24 @@ async function ProcurementPage({
   // The `where` above already dropped the fixture; the row-side check stays
   // for the reason lib/backlog-ar.ts keeps its own, and because the rule on
   // this page is written that way everywhere else.
-  const overCommittedCount = allOpenPurchaseOrders.filter((po) => {
-    if (isSyntheticMoneyProject(po.project)) return false;
-    const invoiced = po.invoices.reduce(
-      (sum, invoice) => sum + invoice.amountCents,
-      0,
-    );
-    return invoiced > po.amountCents;
-  }).length;
-  const dueSoonCount = dueSoonEntries.filter((event) => {
-    if (isSyntheticMoneyProject(event.project)) return false;
-    const days = daysUntil(event.dueDate);
-    return days != null && days >= 0 && days <= DUE_SOON_DAYS;
-  }).length;
+  const overCommittedCount = allOpenPurchaseOrders.filter(
+    (po) => !isSyntheticMoneyProject(po.project) && isOverApproved(po),
+  ).length;
+  const dueSoonCount = dueSoonEntries.filter(
+    (event) => !isSyntheticMoneyProject(event.project) && isDueSoon(event),
+  ).length;
+  const exampleLeftOut = exampleLeftOutDetail([
+    {
+      count: exampleOpenPurchaseOrders.filter(isOverApproved).length,
+      one: "bill over its approved amount",
+      many: "bills over their approved amount",
+    },
+    {
+      count: exampleDueSoonEntries.filter(isDueSoon).length,
+      one: `bill due within ${DUE_SOON_DAYS} days`,
+      many: `bills due within ${DUE_SOON_DAYS} days`,
+    },
+  ]);
   const dueSoon = commitmentEvents.filter((event) => {
     const days = daysUntil(event.dueDate);
     return days != null && days >= 0 && days <= 14;
@@ -368,12 +413,16 @@ async function ProcurementPage({
         emptyTitle={
           noSpendHistory
             ? "No vendor spending yet."
-            : "No bills need attention right now."
+            : exampleLeftOut
+              ? "None of your bills need attention right now."
+              : "No bills need attention right now."
         }
         emptyDetail={
           noSpendHistory
             ? "Commit to a vendor on a project budget and approve the purchase order. From then on this page watches that spend for you."
-            : "Nothing is over 90 days late, nothing is billed past its approved amount, and nothing large falls due in the next 14 days."
+            : exampleLeftOut
+              ? `None of your own bills are over 90 days late, billed past the approved amount or due in the next ${DUE_SOON_DAYS} days. ${exampleLeftOut}`
+              : "Nothing is over 90 days late, nothing is billed past its approved amount, and nothing large falls due in the next 14 days."
         }
       />
 
