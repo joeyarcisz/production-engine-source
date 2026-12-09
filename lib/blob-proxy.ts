@@ -3,6 +3,7 @@ import { get } from "@vercel/blob";
 import { logWarn } from "./logger";
 import { privateBlobAuth } from "./private-blob";
 import { linkedUploadPathname } from "./private-blob-paths";
+import { dispositionFileName, isInlineSafeContentType } from "@/lib/inline-content-type";
 
 /**
  * Stream a private Vercel Blob through this server, authenticated by the
@@ -68,14 +69,26 @@ export async function streamPrivateBlob(
     // by the Vercel Blob CDN layer when useCache: true (default).
     headers.set("Cache-Control", "private, no-store");
 
-    if (opts.fileName) {
-      // Quote and escape any " in the filename for the header value.
-      const safe = opts.fileName.replace(/["\\]/g, "");
+    // A file opens in the tab only when its type cannot run script (see
+    // lib/inline-content-type.ts). An uploaded SVG or HTML file served inline
+    // from this origin would run with the viewer's session, including a viewer
+    // from another workspace who opened a /f/ share link. Everything else
+    // downloads, whether or not the caller asked for a download.
+    const contentType = headers.get("Content-Type");
+    const inline = !opts.fileName && isInlineSafeContentType(contentType);
+    if (!inline) {
+      const name =
+        opts.fileName ?? (result.blob.pathname.split("/").pop() || "file");
       headers.set(
         "Content-Disposition",
-        `attachment; filename="${safe}"`,
+        `attachment; filename="${dispositionFileName(name)}"`,
       );
     }
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set(
+      "Content-Security-Policy",
+      "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox",
+    );
 
     return new Response(result.stream, { status: 200, headers });
   } catch (err) {
@@ -139,10 +152,14 @@ export async function streamPrivateVideo(
     if (contentLength) headers.set("Content-Length", contentLength);
     const contentRange = upstream.get("content-range");
     if (contentRange) headers.set("Content-Range", contentRange);
-    if (opts.downloadFileName) {
-      const safe = opts.downloadFileName.replace(/["\\]/g, "");
-      headers.set("Content-Disposition", `attachment; filename="${safe}"`);
+    // Same rule as streamPrivateBlob: a stored file whose type could run
+    // script never opens in the tab, even on the review-cut path.
+    if (opts.downloadFileName || !isInlineSafeContentType(headers.get("Content-Type"))) {
+      const name =
+        opts.downloadFileName ?? (result.blob.pathname.split("/").pop() || "file");
+      headers.set("Content-Disposition", `attachment; filename="${dispositionFileName(name)}"`);
     }
+    headers.set("X-Content-Type-Options", "nosniff");
     return new Response(result.stream, { status: contentRange ? 206 : 200, headers });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

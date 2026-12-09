@@ -3,6 +3,7 @@ import { get } from "@vercel/blob";
 import { logError } from "@/lib/logger";
 import { privateBlobAuth } from "@/lib/private-blob";
 import { isUploadPathname } from "@/lib/private-blob-paths";
+import { dispositionFileName, isInlineSafeContentType } from "@/lib/inline-content-type";
 
 /**
  * Serve a linked upload (lib/private-blob-paths.ts): the logos, board images,
@@ -17,9 +18,9 @@ import { isUploadPathname } from "@/lib/private-blob-paths";
  *
  * The bytes are served from this app's own origin now, not Blob's, so an
  * uploaded SVG or HTML file must not run as a page here: every response is
- * sandboxed, and anything that is not an image, PDF, video or audio downloads.
+ * sandboxed, and anything that cannot run script (lib/inline-content-type.ts:
+ * raster images, PDF, video, audio, plain text) downloads. SVG downloads too.
  */
-const INLINE_TYPES = /^(image\/(png|jpe?g|gif|webp|avif|heic|heif|svg\+xml)|application\/pdf|video\/[\w.+-]+|audio\/[\w.+-]+)$/i;
 
 export async function GET(
   request: Request,
@@ -44,12 +45,12 @@ export async function GET(
 
     const contentType = result.blob.contentType || "application/octet-stream";
     const download = new URL(request.url).searchParams.get("download") === "1";
-    const inline = !download && INLINE_TYPES.test(contentType);
+    const inline = !download && isInlineSafeContentType(contentType);
     const fileName = pathname.split("/").pop() ?? "file";
 
     const headers = new Headers();
     headers.set("Content-Type", contentType);
-    headers.set("Content-Disposition", `${inline ? "inline" : "attachment"}; filename="${fileName}"`);
+    headers.set("Content-Disposition", `${inline ? "inline" : "attachment"}; filename="${dispositionFileName(fileName)}"`);
     headers.set("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Accept-Ranges", "bytes");

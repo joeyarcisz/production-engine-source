@@ -48,7 +48,9 @@ test("proposal routes retain tenant wrapping and authenticated private-blob prox
   const filesTab = await readFile(new URL("../../app/app/production/projects/[id]/tabs/FilesTab.tsx", import.meta.url), "utf8");
   assert.match(patchRoute, /export const PATCH = withTenantRoute\(PATCH_inner\)/);
   assert.match(patchRoute, /where: \{ id: fileId, projectId: id \}/);
-  assert.match(proposalRoute, /get\(blobUrl, \{ access: "private", \.\.\.\(await privateBlobAuth\(\)\) \}\)/);
+  const proposalServe = await readFile(new URL("../../lib/project-proposal-serve.ts", import.meta.url), "utf8");
+  assert.match(proposalRoute, /readProposalBlob\(sourceFile\.blobUrl, request\.url\)/);
+  assert.match(proposalServe, /get\(blobUrl, \{ access: "private", \.\.\.\(await privateBlobAuth\(\)\) \}\)/);
   assert.match(proposalRoute, /export const GET = withTenantRoute\(GET_inner\)/);
   assert.match(proposalRoute, /\/files\/\$\{file\.id\}\/content/);
   assert.doesNotMatch(proposalRoute, /\/admin\/production/);

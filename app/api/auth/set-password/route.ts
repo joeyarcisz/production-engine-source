@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { findMembershipTenantIds } from "@/lib/auth-login";
 import { hashResetToken } from "@/lib/password-recovery";
+import { isMfaEnabled } from "@/lib/mfa";
 import { RATE_LIMITS, rateLimitGuard } from "@/lib/rate-limit";
 import {
   SESSION_COOKIE,
@@ -56,6 +57,16 @@ export async function POST(request: Request) {
         { error: "This link is invalid or expired." },
         { status: 400 },
       );
+    }
+
+    // A reset link proves control of the inbox, nothing more. An account with
+    // two-step sign-in on must still pass the authenticator code, so the reset
+    // sets the password and stops there: the user signs in through
+    // /api/auth/login, which is the one route that asks for the code. Issuing a
+    // session here would let anyone who can read the mailbox skip the second
+    // factor entirely.
+    if (await isMfaEnabled(updated.id)) {
+      return NextResponse.json({ ok: true, redirect: "/sign-in?reset=mfa" });
     }
 
     const tenantIds = await findMembershipTenantIds(updated.id);

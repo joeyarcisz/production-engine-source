@@ -93,6 +93,7 @@ test("the read route serves only linked keys, from the private store, sandboxed"
   g.__gets = [];
   g.__blobs = {
     [`links/${ID}/logo.svg`]: { body: "<svg/>", type: "image/svg+xml" },
+    [`links/${ID}/still.png`]: { body: "png", type: "image/png" },
     [`links/${ID}/page.html`]: { body: "<script>1</script>", type: "text/html" },
     [`uploads/${ID}/cut.mp4`]: { body: "video", type: "video/mp4" },
   };
@@ -104,7 +105,10 @@ test("the read route serves only linked keys, from the private store, sandboxed"
   assert.equal(await svg.text(), "<svg/>");
   assert.match(svg.headers.get("content-security-policy") ?? "", /sandbox/);
   assert.equal(svg.headers.get("x-content-type-options"), "nosniff");
-  assert.match(svg.headers.get("content-disposition") ?? "", /^inline/);
+  assert.match(svg.headers.get("content-disposition") ?? "", /^attachment/, "an SVG can carry <script>, so it never renders inline here");
+
+  const png = await call(`links/${ID}/still.png`);
+  assert.match(png.headers.get("content-disposition") ?? "", /^inline/, "a raster image still previews in the tab");
   assert.deepEqual((g.__gets[0] as { options: { storeId: string; access: string } }).options.storeId, "store_abc");
 
   const html = await call(`links/${ID}/page.html`);

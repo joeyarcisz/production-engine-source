@@ -1,33 +1,14 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
-import { get } from "@vercel/blob";
-import { privateBlobAuth } from "@/lib/private-blob";
 import { authorizeRequest } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/logger";
 import { withTenantRoute } from "@/lib/route-tenant";
 import { collectProposalAssetReferences, findProposalSourceFile, rewriteProposalAssetReferences } from "@/lib/project-proposal-artifacts";
+import { applyProposalNonce, readProposalBlob } from "@/lib/project-proposal-serve";
 
 export const dynamic = "force-dynamic";
-function escapeAttribute(value: string) { return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"); }
-function applyProposalNonce(html: string, nonce: string | null): string {
-  if (!nonce) return html;
-  const safe = escapeAttribute(nonce);
-  return html.replace(/<style(?![^>]*\bnonce=)([^>]*)>/gi, `<style nonce="${safe}"$1>`).replace(/<script(?![^>]*\bnonce=)(?![^>]*\bsrc=)([^>]*)>/gi, `<script nonce="${safe}"$1>`);
-}
-
-async function readProposalBlob(blobUrl: string): Promise<string | null> {
-  try {
-    const result = await get(blobUrl, { access: "private", ...(await privateBlobAuth()) });
-    if (!result || result.statusCode === 304) return null;
-    return new Response(result.stream).text();
-  } catch {
-    const response = await fetch(blobUrl, { cache: "no-store" });
-    return response.ok ? response.text() : null;
-  }
-}
-
-async function GET_inner(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function GET_inner(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await authorizeRequest();
   if (denied) return denied;
   try {
@@ -37,7 +18,7 @@ async function GET_inner(_request: Request, { params }: { params: Promise<{ id: 
     const files = await prisma.projectFile.findMany({ where: { projectId: id }, select: { id: true, fileName: true, fileType: true, blobUrl: true, notes: true }, orderBy: { createdAt: "desc" } });
     const sourceFile = findProposalSourceFile(files);
     if (!sourceFile) return NextResponse.json({ error: "Proposal source file not found" }, { status: 404 });
-    const source = await readProposalBlob(sourceFile.blobUrl);
+    const source = await readProposalBlob(sourceFile.blobUrl, request.url);
     if (source === null) return NextResponse.json({ error: "Proposal source file unavailable" }, { status: 502 });
     const nonce = (await headers()).get("x-nonce");
     let html = applyProposalNonce(source, nonce);

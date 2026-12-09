@@ -51,11 +51,14 @@ export default async function SignInPage({
   const plan = parsePlanIntent(query.plan, query.interval);
   const connecting = !plan && query.continue === "connect";
   const email = plan ? await signedInEmail() : null;
+  const resetWithMfa = query.reset === "mfa";
   return (
     <AuthPage
       title="Sign in"
       lead={
-        connecting
+        resetWithMfa
+          ? "Your password is set. Sign in with it, then enter the code from your authenticator app."
+          : connecting
           ? "Sign in to finish connecting your assistant to Production Engine."
           : plan && email
           ? `You picked ${planIntentLabel(plan)}.`
