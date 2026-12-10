@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSession, tenantContextFromSession } from "@/lib/app-auth";
 import { prisma } from "@/lib/prisma";
 import { withTenant } from "@/lib/tenant-context";
 import {
@@ -31,6 +32,15 @@ export async function GET(request: Request) {
     return redirect("qb=error&reason=missing_parameters");
   const tenantId = peekQuickBooksOAuthTenant(state);
   if (!tenantId) return redirect("qb=error&reason=invalid_state");
+  // The browser finishing the connection must be the one that started it. The
+  // state is signed and stored per workspace, but on its own it is a bearer
+  // value: an admin could start a connection and send the Intuit link to
+  // someone else, whose approval would then attach THEIR QuickBooks company to
+  // the admin's workspace. Intuit's redirect is a top-level navigation, so the
+  // SameSite=Lax session cookie arrives with it; it is checked below against
+  // the user and workspace the state names, before the state is claimed and
+  // before the code is exchanged.
+  const signedIn = await tenantContextFromSession(await getSession());
   return withTenant({ tenantId, writable: true }, async () => {
     const connection = await prisma.quickBooksConnection.findFirst({
       where: { tenantId },
@@ -47,10 +57,16 @@ export async function GET(request: Request) {
     );
     if (!verified || verified.tenantId !== tenantId)
       return redirect("qb=error&reason=invalid_state");
+    if (
+      !signedIn ||
+      signedIn.tenantId !== tenantId ||
+      signedIn.userId !== verified.userId
+    )
+      return redirect("qb=error&reason=session_mismatch");
     // Re-read authorization after state verification: a user may have been demoted
     // after initiating OAuth. Never exchange the provider code in that case.
     const membership = await prisma.membership.findFirst({
-      where: { tenantId, clerkUserId: verified.userId },
+      where: { tenantId, clerkUserId: verified.userId, status: "ACTIVE" },
       select: { id: true, role: true },
     });
     if (!membership || !["OWNER", "ADMIN"].includes(membership.role))

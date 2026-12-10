@@ -27,6 +27,10 @@ const NOTICE_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
+  // proxy.ts leaves /f/ responses to set their own CSP. The notice page is
+  // static, escaped text with one inline <style>, so it needs nothing else.
+  "Content-Security-Policy":
+    "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 } as const;
 
 function escapeHtml(value: string): string {

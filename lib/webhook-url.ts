@@ -82,7 +82,13 @@ export function isPrivateAddress(address: string): boolean {
   return v6 ? isPrivateIpv6(v6) : true;
 }
 
-function isPrivateHost(hostname: string): boolean {
+/**
+ * True for a hostname that must never be fetched or sent to: localhost and the
+ * private suffixes, or a literal private, loopback or reserved address in any
+ * spelling (IPv4-mapped and other IPv6 forms included). Names are not resolved
+ * here; the connection's lookup does that (lib/webhook-transport.ts).
+ */
+export function isPrivateHost(hostname: string): boolean {
   // "localhost." and "localhost" are one host: drop the root dot before comparing.
   const host = hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.+$/, "");
   if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local")) return true;

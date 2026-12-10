@@ -1,5 +1,5 @@
 import { withPortalRoute } from "@/lib/portal-route";
-import { requireTenant } from "@/lib/tenant-context";
+import { requireTenant, withTenant } from "@/lib/tenant-context";
 import { NextResponse } from "next/server";
 import { handlePrivateUpload, type PrivateUploadBody } from "@/lib/private-blob-upload";
 import { UsageCapError } from "@/lib/billing/usage-caps";
@@ -9,6 +9,7 @@ import { assertRelationTenantOrThrow } from "@/lib/admin-auth";
 import { getClientSession, hasProjectAccess } from "@/lib/client-auth";
 import { ALLOWED_FILE_TYPES, MAX_FILE_SIZE } from "@/lib/portal-types";
 import { logError } from "@/lib/logger";
+import { clearProposalFileDirective } from "@/lib/project-proposal-artifacts";
 
 async function POST_inner(
   request: Request,
@@ -55,7 +56,11 @@ async function POST_inner(
               projectId,
               tenantId: project.tenantId,
               category: parsed.category,
-              notes: parsed.notes || null,
+              // A client's note can never mark a file as the team's proposal.
+              notes:
+                typeof parsed.notes === "string"
+                  ? clearProposalFileDirective(parsed.notes)
+                  : null,
               fileSize: parsed.fileSize || 0,
               uploadedBy: "client",
               uploadedByName: clientName,
@@ -65,40 +70,49 @@ async function POST_inner(
         onUploadCompleted: async ({ blob, tokenPayload }) => {
           if (!tokenPayload) return;
           const payload = JSON.parse(tokenPayload);
+          if (!payload?.tenantId || typeof payload.tenantId !== "string") {
+            throw new Error("Missing tenant in upload token payload");
+          }
 
-          // The ownership check ran in onBeforeGenerateToken, a DIFFERENT
-          // callback that does not execute here. `payload.projectId` is the id
-          // this route minted and Blob signed, but @vercel/blob falls back to
-          // the CLIENT's payload when tokenPayload is absent, so re-prove it in
-          // the tenant the write actually runs in. One query in a webhook.
-          await assertRelationTenantOrThrow(prisma.project, payload.projectId, "Project");
+          // The Blob completion webhook carries no session and no tenant
+          // scope, so every scoped read and write below used to throw and no
+          // file was ever saved. tenantId was captured in the signed token
+          // payload at upload start; enter it here, as the assets route does.
+          await withTenant({ tenantId: payload.tenantId }, async () => {
+            // The ownership check ran in onBeforeGenerateToken, a DIFFERENT
+            // callback that does not execute here. `payload.projectId` is the
+            // id this route minted and Blob signed, but @vercel/blob falls
+            // back to the CLIENT's payload when tokenPayload is absent, so
+            // re-prove it in the tenant the write actually runs in.
+            await assertRelationTenantOrThrow(prisma.project, payload.projectId, "Project");
 
+            await prisma.projectFile.create({
+              data: {
+                tenantId: payload.tenantId,
+                projectId: payload.projectId,
+                category: payload.category,
+                fileName: blob.pathname.split("/").pop() || blob.pathname,
+                fileSize: payload.fileSize,
+                fileType: blob.contentType || "application/octet-stream",
+                blobUrl: blob.url,
+                uploadedBy: "client",
+                uploadedByName: payload.uploadedByName,
+                notes:
+                  typeof payload.notes === "string"
+                    ? clearProposalFileDirective(payload.notes)
+                    : null,
+              },
+            });
 
-          // Webhook callback has no auth/AsyncLocalStorage context; tenantId
-          // captured at upload-start passes through here.
-          await prisma.projectFile.create({
-            data: {
-              tenantId: payload.tenantId,
-              projectId: payload.projectId,
-              category: payload.category,
-              fileName: blob.pathname.split("/").pop() || blob.pathname,
-              fileSize: payload.fileSize,
-              fileType: blob.contentType || "application/octet-stream",
-              blobUrl: blob.url,
-              uploadedBy: payload.uploadedBy,
-              uploadedByName: payload.uploadedByName,
-              notes: payload.notes,
-            },
-          });
-
-          await prisma.portalNotification.create({
-            data: {
-        tenantId: requireTenant().tenantId,
-              projectId: payload.projectId,
-              type: "file_uploaded",
-              message: `${payload.uploadedByName} uploaded ${blob.pathname.split("/").pop() || "a file"}`,
-              forAdmin: true,
-            },
+            await prisma.portalNotification.create({
+              data: {
+                tenantId: requireTenant().tenantId,
+                projectId: payload.projectId,
+                type: "file_uploaded",
+                message: `${payload.uploadedByName} uploaded ${blob.pathname.split("/").pop() || "a file"}`,
+                forAdmin: true,
+              },
+            });
           });
         },
       });

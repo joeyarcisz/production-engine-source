@@ -597,7 +597,7 @@ export const UNGATED_PATHS: readonly {
   {
     prefix: "/api/admin/quickbooks/callback",
     reason:
-      "QuickBooks OAuth redirect. Arrives from Intuit with a state parameter and no session cookie of ours.",
+      "QuickBooks OAuth redirect from Intuit. The route checks the signed state and requires the session cookie of the same user and workspace that started the connection.",
   },
 ];
 

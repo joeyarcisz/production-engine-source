@@ -59,6 +59,8 @@ function quickBooksCallbackError(
     return "The QuickBooks connection could not be verified. Try again.";
   if (reason === "forbidden_user")
     return "Only a workspace owner or admin can connect QuickBooks.";
+  if (reason === "session_mismatch")
+    return "Finish connecting QuickBooks in the same browser and workspace where you started it. Try again.";
   return "QuickBooks did not finish connecting. Try again.";
 }
 

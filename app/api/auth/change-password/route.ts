@@ -1,6 +1,6 @@
 /**
- * Change password (native auth). Requires a valid session and the current
- * password. On success it bumps AuthUser.tokenVersion (invalidating EVERY
+ * Change password (native auth). Requires a live session and the current
+ * password, and shares sign-in's per-email lockout for wrong guesses. On success it bumps AuthUser.tokenVersion (invalidating EVERY
  * existing session for this user, including other devices) and re-issues a
  * fresh cookie for THIS session so the user stays signed in here.
  */
@@ -18,6 +18,7 @@ import { issueSession, revokeSession } from "@/lib/session-registry";
 import { withTenant } from "@/lib/tenant-context";
 import { logError } from "@/lib/logger";
 import { secureCookies } from "@/lib/cookie-security";
+import { clearLoginFailures, isLoginLocked, recordLoginFailure } from "@/lib/login-throttle";
 
 /** Read the pe_session token straight off the request's Cookie header. */
 function sessionTokenFromRequest(request: Request): string | null {
@@ -37,6 +38,25 @@ export async function POST(request: Request) {
       ? await verifySessionToken(requestToken, getSessionSecret())
       : null;
     if (!session) {
+      return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
+    }
+
+    // A signed cookie is not enough: signing out revokes the session row but
+    // leaves the cookie's signature valid. Require the row to be live, as every
+    // other signed-in request does, so a cookie kept after sign-out cannot
+    // change the password.
+    const live = await withTenant({ tenantId: session.tid }, () =>
+      prisma.userSession.findFirst({
+        where: {
+          id: session.sid,
+          userId: session.uid,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true },
+      }),
+    );
+    if (!live) {
       return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
     }
 
@@ -67,18 +87,33 @@ export async function POST(request: Request) {
     if (!user || user.tokenVersion !== session.tv) {
       return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
     }
+    // Guesses at the current password count against the same per-email lock
+    // as sign-in, so this form cannot be used to guess without limit.
+    if (await isLoginLocked(user.email)) {
+      return NextResponse.json(
+        { error: "Too many attempts. Try again in a few minutes." },
+        { status: 429 }
+      );
+    }
     if (!(await verifyPassword(currentPassword, user.passwordHash))) {
+      await recordLoginFailure(user.email);
       return NextResponse.json(
         { error: "Current password is incorrect." },
         { status: 403 }
       );
     }
+    await clearLoginFailures(user.email);
 
     const passwordHash = await hashPassword(newPassword);
     const updated = await prisma.authUser.update({
       where: { id: user.id },
       data: { passwordHash, tokenVersion: { increment: 1 } },
       select: { tokenVersion: true },
+    });
+    // A reset link emailed before this change must not set the password again.
+    await prisma.passwordResetToken.updateMany({
+      where: { userId: user.id, usedAt: null },
+      data: { usedAt: new Date() },
     });
 
     // Close the row the old cookie pointed at, then re-issue a fresh session

@@ -7,6 +7,20 @@ export interface ProposalProjectFile {
   fileType: string | null;
   blobUrl: string;
   notes: string | null;
+  /** "producer" or "client". Required so every caller selects it. */
+  uploadedBy: string | null;
+}
+
+/**
+ * Only a file the production team uploaded can be the proposal page itself.
+ * A portal client's upload must never be served as the team's proposal,
+ * however it is named or noted. A client's image can still be one of the
+ * proposal's assets once a producer maps it ("Map asset"): an asset loads as
+ * an image or a download, never as the page, and a client's own note cannot
+ * map it, because the portal upload strips proposal directives.
+ */
+function isTeamFile(file: ProposalProjectFile): boolean {
+  return file.uploadedBy !== "client";
 }
 
 export interface ProposalAssetReference { file: ProposalProjectFile; path: string }
@@ -48,7 +62,8 @@ function isHtml(file: ProposalProjectFile): boolean {
   return type.includes("text/html") || type.includes("application/xhtml") || name.endsWith(".html") || name.endsWith(".htm");
 }
 
-export function findProposalSourceFile(files: readonly ProposalProjectFile[]): ProposalProjectFile | null {
+export function findProposalSourceFile(allFiles: readonly ProposalProjectFile[]): ProposalProjectFile | null {
+  const files = allFiles.filter(isTeamFile);
   const marked = files.find((file) => readProposalFileDirective(file.notes)?.kind === "source" && isHtml(file));
   if (marked) return marked;
   const candidates = files.filter((file) => isHtml(file) && /\bproposal\b/i.test(file.fileName));

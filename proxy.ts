@@ -333,10 +333,36 @@ function buildWorkspaceCsp(nonce: string, isDevelopment: boolean): string {
  * request is not an HTML document (an API call, a data fetch, an image
  * handler). `nonce` is null on the public surface, which has none.
  */
+/**
+ * Routes that set their own, stricter Content-Security-Policy. Next keeps a
+ * header the proxy set over the same header from the route, so a proxy CSP on
+ * these responses would silently replace a sandbox or `script-src 'none'` with
+ * the looser public policy. The proxy leaves the CSP to the route here:
+ *
+ * - /library/<token> and the in-app document preview serve customer-authored
+ *   HTML under `script-src 'none'` (lib/company-documents.ts);
+ * - /api/uploads/file/... and the /api/.../content and /api/.../file streams
+ *   (lib/blob-proxy.ts) serve uploaded files under a sandbox;
+ * - /f/<token> streams through lib/blob-proxy.ts, and its notice page carries
+ *   its own policy.
+ */
+const ROUTE_OWNED_CSP: readonly RegExp[] = [
+  /^\/library\/[^/]+$/,
+  /^\/api\/library\/documents\/[^/]+\/preview$/,
+  /^\/api\/uploads\/file\//,
+  /^\/api\/.+\/(content|file)$/,
+  /^\/f\/[^/]+$/,
+];
+
+function routeOwnsCsp(pathname: string): boolean {
+  return ROUTE_OWNED_CSP.some((pattern) => pattern.test(pathname));
+}
+
 function cspForRequest(
   request: NextRequest,
 ): { nonce: string | null; csp: string } | null {
   if (!isHtmlDocumentRequest(request)) return null;
+  if (routeOwnsCsp(request.nextUrl.pathname)) return null;
   const isDevelopment = process.env.NODE_ENV === "development";
   if (!isWorkspaceDocumentRequest(request)) {
     return {

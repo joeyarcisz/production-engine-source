@@ -393,6 +393,7 @@ export const loadPersonDetail = cache(
                   fileType: true,
                   blobUrl: true,
                   notes: true,
+                  uploadedBy: true,
                 },
               },
             },

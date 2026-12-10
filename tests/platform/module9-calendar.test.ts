@@ -46,8 +46,12 @@ test("calendar mutation and feed-fetch boundaries fail closed", () => {
     /assertProjectTenant\(\s*data\.projectId,\s*auth\.tenantId,?\s*\)/,
   );
   assert.match(detail, /endAt must not be before startAt/);
-  assert.match(parser, /redirect: "manual"/);
-  assert.match(parser, /await assertSafeFeedUrl\(currentUrl\)/);
+  // The feed fetch goes through the one pinned public fetcher: every redirect
+  // hop is re-checked, and names resolve once, through the socket's lookup.
+  const fetcher = readFileSync("lib/safe-public-fetch.ts", "utf8");
+  assert.match(parser, /await safePublicFetch\(httpUrl,/);
+  assert.match(fetcher, /const parsed = assertPublicUrl\(current\)/);
+  assert.match(fetcher, /lookup: publicOnlyLookup\(\)/);
 });
 
 test("calendar date ranges reject malformed input and include overlapping intervals", () => {

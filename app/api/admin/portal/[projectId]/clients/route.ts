@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { withTenantRoute } from "@/lib/route-tenant";
 import { requireTenant } from "@/lib/tenant-context";
-import { authorizeRequest } from "@/lib/admin-auth";
+import { authorizeRequest, assertRelationTenant } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { generateSetupToken } from "@/lib/client-auth";
 import { logError } from "@/lib/logger";
@@ -59,6 +59,13 @@ async function POST_inner(
     if (!body.name || typeof body.name !== "string") {
       return NextResponse.json({ error: "Name required" }, { status: 400 });
     }
+
+    // The project in the URL must belong to this workspace. The access row is
+    // stamped with this workspace's id, but its projectId is a plain
+    // reference, so without this check an admin could grant their own client
+    // access to another workspace's project.
+    const deniedProject = await assertRelationTenant(prisma.project, projectId);
+    if (deniedProject) return deniedProject;
 
     const email = body.email.toLowerCase().trim();
 

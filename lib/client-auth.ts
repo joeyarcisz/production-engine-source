@@ -59,6 +59,7 @@ export async function getClientSession(): Promise<PortalSession> {
     });
     return {
       type: "user",
+      tenantId: session.tenantId,
       user: session.clientUser,
       projects: access.map((a) => a.projectId),
     };
@@ -68,6 +69,7 @@ export async function getClientSession(): Promise<PortalSession> {
   if (session.projectId) {
     return {
       type: "code",
+      tenantId: session.tenantId,
       projectId: session.projectId,
     };
   }
@@ -117,16 +119,19 @@ export async function hasProjectAccess(projectId: string): Promise<boolean> {
     allowed = session.projectId === projectId;
   }
 
-  if (allowed) {
-    const tenantId = await getTenantIdForProject(projectId);
-    if (tenantId) {
-      // Portal sessions never carry a userId or accessibleProjectIds:
-      // access is per-project, validated above.
-      enterTenantScope({ tenantId, role: "CLIENT", writable: false });
-    }
-  }
+  if (!allowed) return false;
 
-  return allowed;
+  // A project only counts if it belongs to the workspace the session was
+  // issued in. An access row is stamped with its workspace, but its projectId
+  // is a plain reference, so a row pointing at another workspace's project
+  // must not open that project.
+  const tenantId = await getTenantIdForProject(projectId);
+  if (!tenantId || tenantId !== session.tenantId) return false;
+
+  // Portal sessions never carry a userId or accessibleProjectIds:
+  // access is per-project, validated above.
+  enterTenantScope({ tenantId, role: "CLIENT", writable: false });
+  return true;
 }
 
 /**

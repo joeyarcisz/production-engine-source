@@ -83,12 +83,16 @@ export interface PortalProject {
 
 export interface ClientSessionResult {
   type: "user";
+  /** The workspace the session was issued in. */
+  tenantId: string;
   user: { id: string; email: string; name: string; company: string | null };
   projects: string[];
 }
 
 export interface CodeSessionResult {
   type: "code";
+  /** The workspace the session was issued in. */
+  tenantId: string;
   projectId: string;
 }
 

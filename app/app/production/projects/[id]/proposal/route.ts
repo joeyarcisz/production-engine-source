@@ -15,7 +15,7 @@ async function GET_inner(request: Request, { params }: { params: Promise<{ id: s
     const { id } = await params;
     const project = await prisma.project.findFirst({ where: { id, deletedAt: null }, select: { id: true } });
     if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    const files = await prisma.projectFile.findMany({ where: { projectId: id }, select: { id: true, fileName: true, fileType: true, blobUrl: true, notes: true }, orderBy: { createdAt: "desc" } });
+    const files = await prisma.projectFile.findMany({ where: { projectId: id }, select: { id: true, fileName: true, fileType: true, blobUrl: true, notes: true, uploadedBy: true }, orderBy: { createdAt: "desc" } });
     const sourceFile = findProposalSourceFile(files);
     if (!sourceFile) return NextResponse.json({ error: "Proposal source file not found" }, { status: 404 });
     const source = await readProposalBlob(sourceFile.blobUrl, request.url);

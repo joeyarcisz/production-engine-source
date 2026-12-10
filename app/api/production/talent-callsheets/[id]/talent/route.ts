@@ -1,6 +1,6 @@
 import { withTenantRoute } from "@/lib/route-tenant";
 import { NextResponse } from "next/server";
-import { authorizeRequest } from "@/lib/admin-auth";
+import { authorizeRequest, assertRelationTenants } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { requireTenant } from "@/lib/tenant-context";
 import { logError } from "@/lib/logger";
@@ -31,7 +31,18 @@ async function POST_inner(
       if (!entry.callTime || typeof entry.callTime !== "string") {
         return NextResponse.json({ error: "Call time is required for all entries" }, { status: 400 });
       }
+      if (entry.castMemberId != null && entry.castMemberId !== "" && typeof entry.castMemberId !== "string") {
+        return NextResponse.json({ error: "castMemberId must be a string" }, { status: 400 });
+      }
     }
+
+    // Every linked cast member must belong to this workspace, checked for all
+    // entries before any is created: the response includes the cast member's
+    // contact details, so an id from another workspace would read them out.
+    const deniedCastMember = await assertRelationTenants(
+      entries.map((entry) => [prisma.castMember, (entry.castMemberId as string | undefined) || null] as const),
+    );
+    if (deniedCastMember) return deniedCastMember;
 
     const buildData = (entry: Record<string, unknown>) => ({
       tenantId: requireTenant().tenantId,

@@ -1,5 +1,4 @@
-import dns from "node:dns/promises";
-import net from "node:net";
+import { safePublicFetch, UnsafeUrlError } from "@/lib/safe-public-fetch";
 
 // Minimal RFC 5545 (iCalendar) parser. Extracts VEVENT blocks with the
 // fields the Calendar UI needs: UID, SUMMARY, DESCRIPTION, LOCATION,
@@ -237,119 +236,48 @@ export function parseIcs(raw: string): ParsedIcsEvent[] {
 }
 
 // Feeds are admin-supplied URLs fetched server-side, so this is an SSRF sink.
-// Block loopback, link-local (includes the 169.254.169.254 cloud-metadata
-// endpoint), RFC1918, CGNAT, and IPv6 ULA/link-local before any request goes
-// out. Redirects are followed manually so every destination is revalidated;
-// legitimate provider redirects still work without opening a private-network hop.
+// lib/safe-public-fetch.ts does the work: private hosts in any spelling are
+// refused, a name is resolved once by the socket and refused if any address is
+// private (no second resolution to rebind), and every redirect hop is checked
+// again. The messages below are what a feed shows as its last sync error.
 const FEED_FETCH_TIMEOUT_MS = 10_000;
 const FEED_MAX_BYTES = 5 * 1024 * 1024;
 
-function isPrivateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const o = ip.split(".").map(Number);
-    if (o[0] === 0 || o[0] === 10 || o[0] === 127) return true;
-    if (o[0] === 169 && o[1] === 254) return true; // link-local + metadata
-    if (o[0] === 172 && o[1] >= 16 && o[1] <= 31) return true;
-    if (o[0] === 192 && o[1] === 168) return true;
-    if (o[0] === 100 && o[1] >= 64 && o[1] <= 127) return true; // CGNAT
-    return false;
+function feedError(error: UnsafeUrlError): Error {
+  switch (error.code) {
+    case "invalid_url":
+      return new Error("Invalid feed URL");
+    case "bad_protocol":
+    case "credentials":
+      return new Error("Feed URL must use http or https");
+    case "private_host":
+      return new Error("Feed URL host is not allowed");
+    case "not_found":
+      return new Error("Feed URL host could not be resolved");
+    case "too_many_redirects":
+      return new Error("Feed redirected too many times");
+    case "too_large":
+      return new Error("Feed exceeds maximum size");
+    case "http_status":
+      return new Error(`Feed responded ${error.status} ${error.statusText ?? ""}`.trim());
+    default:
+      return new Error("Feed request failed");
   }
-  if (net.isIPv6(ip)) {
-    const lower = ip.toLowerCase();
-    if (lower === "::1" || lower === "::") return true;
-    if (
-      lower.startsWith("fe8") ||
-      lower.startsWith("fe9") ||
-      lower.startsWith("fea") ||
-      lower.startsWith("feb") || // fe80::/10 link-local
-      lower.startsWith("fc") ||
-      lower.startsWith("fd") // fc00::/7 unique-local
-    ) {
-      return true;
-    }
-    const mapped = lower.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPrivateIp(mapped[1]);
-    return false;
-  }
-  return false;
-}
-
-async function assertSafeFeedUrl(httpUrl: string): Promise<void> {
-  let parsed: URL;
-  try {
-    parsed = new URL(httpUrl);
-  } catch {
-    throw new Error("Invalid feed URL");
-  }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("Feed URL must use http or https");
-  }
-  const host = parsed.hostname.replace(/^\[|\]$/g, "");
-  if (net.isIP(host)) {
-    if (isPrivateIp(host)) throw new Error("Feed URL host is not allowed");
-    return;
-  }
-  let addrs: { address: string }[];
-  try {
-    addrs = await dns.lookup(host, { all: true });
-  } catch {
-    throw new Error("Feed URL host could not be resolved");
-  }
-  if (addrs.some((a) => isPrivateIp(a.address))) {
-    throw new Error("Feed URL host is not allowed");
-  }
-}
-
-// Read the response body with a hard byte ceiling so a hostile or runaway
-// feed cannot exhaust memory. Streams and aborts the moment the cap is hit.
-async function readBodyCapped(
-  res: Response,
-  maxBytes: number,
-): Promise<string> {
-  const reader = res.body?.getReader();
-  if (!reader) return res.text();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) {
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel();
-        throw new Error("Feed exceeds maximum size");
-      }
-      chunks.push(value);
-    }
-  }
-  return new TextDecoder().decode(
-    chunks.length === 1 ? chunks[0] : Buffer.concat(chunks),
-  );
 }
 
 export async function fetchAndParseIcs(url: string): Promise<ParsedIcsEvent[]> {
   // Many calendar providers serve ICS via `webcal://`. Normalize to https.
   const httpUrl = url.replace(/^webcal:\/\//i, "https://");
-  let currentUrl = httpUrl;
-  let res: Response | null = null;
-  for (let redirects = 0; redirects <= 3; redirects += 1) {
-    await assertSafeFeedUrl(currentUrl);
-    res = await fetch(currentUrl, {
-      headers: { Accept: "text/calendar, text/plain, */*" },
-      cache: "no-store",
-      redirect: "manual",
-      signal: AbortSignal.timeout(FEED_FETCH_TIMEOUT_MS),
-    });
-    if (![301, 302, 303, 307, 308].includes(res.status)) break;
-    const location = res.headers.get("location");
-    if (!location || redirects === 3)
-      throw new Error("Feed redirected too many times");
-    currentUrl = new URL(location, currentUrl).toString();
+  let body: Buffer;
+  try {
+    ({ body } = await safePublicFetch(httpUrl, {
+      accept: "text/calendar, text/plain, */*",
+      maxBytes: FEED_MAX_BYTES,
+      timeoutMs: FEED_FETCH_TIMEOUT_MS,
+      userAgent: "ProductionEngine-Calendar/1.0",
+    }));
+  } catch (error) {
+    throw error instanceof UnsafeUrlError ? feedError(error) : error;
   }
-  if (!res) throw new Error("Feed request failed");
-  if (!res.ok) {
-    throw new Error(`Feed responded ${res.status} ${res.statusText}`);
-  }
-  const body = await readBodyCapped(res, FEED_MAX_BYTES);
-  return parseIcs(body);
+  return parseIcs(new TextDecoder().decode(body));
 }

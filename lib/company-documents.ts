@@ -41,7 +41,25 @@ export function companyDocumentShareExpiry(
  * Strip executable/embedding primitives before storage and again before serving.
  * CSP is the second line of defence, not a substitute for this boundary.
  */
+const SANITIZE_MAX_PASSES = 8;
+
 export function sanitizeCompanyDocumentHtml(input: string): string {
+  // One pass can rebuild what it removes: stripping the inner tag from
+  // "<scr<script>ipt>" leaves a working "<script>". Repeat until a pass
+  // changes nothing, so the result is a fixed point no pattern matches. The
+  // cap bounds the work; anything still changing after it is refused whole.
+  // Entity-encoded links (&#106;avascript:) still get past these patterns; the
+  // route CSP, script-src 'none', is what stops those.
+  let current = input;
+  for (let pass = 0; pass < SANITIZE_MAX_PASSES; pass += 1) {
+    const next = sanitizeCompanyDocumentHtmlOnce(current);
+    if (next === current) return next;
+    current = next;
+  }
+  return "";
+}
+
+function sanitizeCompanyDocumentHtmlOnce(input: string): string {
   return input
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<(script|iframe|object|embed|applet|form|base|link|meta)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
