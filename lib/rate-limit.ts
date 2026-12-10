@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 
 interface RateLimitConfig {
   action: string;
@@ -74,6 +75,13 @@ export const RATE_LIMITS = {
   estimatorDaily: { action: "estimator_daily", windowMs: 24 * 60 * 60 * 1000, maxRequests: 24 },
   estimatorShareCreate: { action: "estimator_share_create", windowMs: 24 * 60 * 60 * 1000, maxRequests: 10 },
   estimatorEmailShare: { action: "estimator_email_share", windowMs: 24 * 60 * 60 * 1000, maxRequests: 5 },
+  // Per recipient (keyed on a hash of the address), so rotating networks
+  // cannot point the estimate email at one inbox over and over.
+  estimatorEmailRecipient: { action: "estimator_email_recipient", windowMs: 24 * 60 * 60 * 1000, maxRequests: 3 },
+  // Review-link passphrases: every guess counts per IP, and wrong guesses also
+  // count per link, so changing networks does not buy unlimited guesses.
+  reviewPassphrase: { action: "review_passphrase", windowMs: 15 * 60 * 1000, maxRequests: 10 },
+  reviewPassphraseLink: { action: "review_passphrase_link", windowMs: 60 * 60 * 1000, maxRequests: 30 },
   requestAccess: { action: "request_access", windowMs: 60 * 60 * 1000, maxRequests: 5 },
   // The REST API at /api/v1, keyed per token (lib/api-v1/route.ts): every
   // request counts against the minute, and writes also against a 10-second
@@ -90,31 +98,11 @@ export const RATE_LIMITS = {
 export const RATE_LIMIT_LEDGER_RETENTION_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Resolve the client IP for a rate-limit bucket key.
- *
- * Vercel XFF normalization (source of truth for this deployment):
- *   - Vercel strips any client-supplied X-Forwarded-For and rewrites it to
- *     the verified client IP (the first comma-separated value), followed by
- *     intermediate proxy IPs. The FIRST value is therefore trustworthy on
- *     Vercel and cannot be spoofed by an attacker.
- *   - Vercel also populates `x-real-ip` with the same verified client IP on
- *     every request. We prefer `x-real-ip` because it has a single value
- *     (no parsing) and is harder to misuse if this code ever runs behind a
- *     proxy that handles XFF differently.
- *
- * Any non-Vercel deployment (self-hosted Node, Docker, custom load balancer)
- * MUST re-evaluate this resolver before shipping. The classic mistake is
- * trusting an attacker-controlled XFF first value when the runtime in front
- * does not normalize the header. If you move off Vercel, audit every caller
- * of this function (and the inline copies in the admin/portal login routes).
+ * Resolve the client IP for a rate-limit bucket key. Forwarding headers are
+ * trusted only on Vercel or with TRUST_PROXY_HEADERS=1; see lib/client-ip.ts.
  */
 export async function getClientIp(): Promise<string> {
-  const headerStore = await headers();
-  return (
-    headerStore.get("x-real-ip") ||
-    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  );
+  return clientIpFromHeaders(await headers());
 }
 
 export async function checkRateLimit(

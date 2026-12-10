@@ -226,8 +226,14 @@ function hours(tenths: number): string {
 }
 
 function csvCell(value: string | number | null): string {
-  const text = value == null ? "" : String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  let text = value == null ? "" : String(value);
+  // Spreadsheet formula injection: a text cell that starts with a formula
+  // character gets a leading quote. Numbers, and the plain formatted numbers
+  // this file writes as strings (such as "-5.00"), stay numeric.
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)) {
+    text = `'${text}`;
+  }
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 export function timecardsCsv(

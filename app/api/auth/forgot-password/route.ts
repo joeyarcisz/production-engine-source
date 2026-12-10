@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { RATE_LIMITS, rateLimitGuard } from "@/lib/rate-limit";
 import {
@@ -29,15 +29,22 @@ export async function POST(request: Request) {
     });
     if (!user) return NextResponse.json({ ok: true });
 
-    const issued = await issuePasswordResetToken(user.id);
-    await sendPasswordResetEmail({
-      email: user.email,
-      name: user.name,
-      rawToken: issued.rawToken,
-      baseUrl: new URL(request.url).origin,
-    }).catch((error) =>
-      logError({ route: "POST /api/auth/forgot-password (send)" }, error),
-    );
+    // Issue and send after the response so timing does not reveal whether
+    // the account exists.
+    const baseUrl = new URL(request.url).origin;
+    after(async () => {
+      try {
+        const issued = await issuePasswordResetToken(user.id);
+        await sendPasswordResetEmail({
+          email: user.email,
+          name: user.name,
+          rawToken: issued.rawToken,
+          baseUrl,
+        });
+      } catch (error) {
+        logError({ route: "POST /api/auth/forgot-password (send)" }, error);
+      }
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     logError({ route: "POST /api/auth/forgot-password" }, error);

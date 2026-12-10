@@ -80,11 +80,11 @@ test("the access sentence says exactly what the link allows", () => {
   );
 });
 
-test("a passphrase verifies, and its proof dies when the passphrase changes", () => {
+test("a passphrase verifies, and its proof dies when the passphrase changes", async () => {
   const stored = hashReviewPassphrase("open sesame");
-  assert.equal(verifyReviewPassphrase("open sesame", stored), true);
-  assert.equal(verifyReviewPassphrase("open sesam", stored), false);
-  assert.equal(verifyReviewPassphrase("x", "garbage"), false);
+  assert.equal(await verifyReviewPassphrase("open sesame", stored), true);
+  assert.equal(await verifyReviewPassphrase("open sesam", stored), false);
+  assert.equal(await verifyReviewPassphrase("x", "garbage"), false);
   const proof = reviewPassphraseProof("tok", stored);
   assert.notEqual(proof, reviewPassphraseProof("tok", hashReviewPassphrase("open sesame")), "new salt, new proof");
   assert.notEqual(proof, reviewPassphraseProof("other", stored));

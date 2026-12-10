@@ -141,21 +141,30 @@ export async function authenticateClient(
   email: string,
   password: string
 ): Promise<{ id: string; name: string; company: string | null } | null> {
-  const user = await prismaUnsafe.clientUser.findFirst({
+  // Email is unique only per tenant, so several rows can share it. Check
+  // every candidate's hash instead of trusting an arbitrary first row. Oldest
+  // first, so rows added later for the same address cannot crowd out the
+  // original one under the cap.
+  const users = await prismaUnsafe.clientUser.findMany({
     where: { email: email.toLowerCase().trim() },
     select: { id: true, name: true, company: true, passwordHash: true },
+    orderBy: { createdAt: "asc" },
+    take: 10,
   });
-  if (!user || !user.passwordHash) return null;
 
-  const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) return null;
+  for (const user of users) {
+    if (!user.passwordHash) continue;
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) continue;
 
-  // Update lastLoginAt
-  prismaUnsafe.clientUser
-    .update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
-    .catch((e) => logWarn({ route: "client-auth:session-lifecycle" }, e));
+    // Update lastLoginAt
+    prismaUnsafe.clientUser
+      .update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
+      .catch((e) => logWarn({ route: "client-auth:session-lifecycle" }, e));
 
-  return { id: user.id, name: user.name, company: user.company };
+    return { id: user.id, name: user.name, company: user.company };
+  }
+  return null;
 }
 
 /**

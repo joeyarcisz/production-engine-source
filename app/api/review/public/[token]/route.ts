@@ -6,7 +6,9 @@
  * /api/avail/public/[token]. openReviewLink (lib/review-public.ts) is the one
  * gate every method here goes through.
  */
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { RATE_LIMITS, rateLimitGuard, rateLimitCheckForKey, recordRateLimit } from "@/lib/rate-limit";
 import { resolveReviewLinkByToken } from "@/lib/public-tokens";
 import { withTenant } from "@/lib/tenant-context";
 import { loadReview, recordLinkView } from "@/lib/review-space-server";
@@ -62,13 +64,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const gate = await resolveReviewLinkOrRespond(token);
   if (!gate.ok) return gate.response;
 
+  const ipGuard = await rateLimitGuard(RATE_LIMITS.reviewPassphrase);
+  if (ipGuard.blocked) return ipGuard.response;
+  const linkKey = `review_link:${createHash("sha256").update(token).digest("hex")}`;
+  const linkGuard = await rateLimitCheckForKey(linkKey, RATE_LIMITS.reviewPassphraseLink);
+  if (linkGuard.blocked) return linkGuard.response;
+
   const body = await request.json().catch(() => ({}));
   const passphrase = typeof body?.passphrase === "string" ? body.passphrase : "";
 
   const row = await resolveReviewLinkByToken(token);
   const hash = row?.passphraseHash ?? null;
 
-  if (!hash || !verifyReviewPassphrase(passphrase, hash)) {
+  if (!hash || !(await verifyReviewPassphrase(passphrase, hash))) {
+    await recordRateLimit(linkKey, RATE_LIMITS.reviewPassphraseLink.action);
     return NextResponse.json({ error: "That passphrase is not right." }, { status: 401 });
   }
 

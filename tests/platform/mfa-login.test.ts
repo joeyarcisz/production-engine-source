@@ -18,6 +18,9 @@ test("two-step sign-in (integration)", async (t) => {
   }
   process.env.POSTGRES_PRISMA_URL = db.url;
   process.env.POSTGRES_URL_NON_POOLING = db.url;
+  // Per-IP buckets only honor x-forwarded-for when proxy headers are trusted.
+  const savedTrust = process.env.TRUST_PROXY_HEADERS;
+  process.env.TRUST_PROXY_HEADERS = "1";
   process.env.SESSION_SECRET ??= "test-secret-0123456789abcdef0123456789abcdef";
   process.env.MFA_ENCRYPTION_KEY = "mfa-test-key-0123456789abcdef0123456789";
 
@@ -167,6 +170,8 @@ test("two-step sign-in (integration)", async (t) => {
       assert.equal(body.mfaRequired, undefined);
     });
   } finally {
+    if (savedTrust === undefined) delete process.env.TRUST_PROXY_HEADERS;
+    else process.env.TRUST_PROXY_HEADERS = savedTrust;
     await db.stop();
   }
 });

@@ -1,10 +1,11 @@
 export const runtime = "nodejs";
 
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { formatEstimateDollars } from "@/lib/estimate-money";
 import { prisma } from "@/lib/prisma";
-import { RATE_LIMITS, rateLimitGuard } from "@/lib/rate-limit";
+import { RATE_LIMITS, rateLimitGuard, rateLimitGuardForKey } from "@/lib/rate-limit";
 import {
   emailDeliveryFailureStatus,
   isEmailAccepted,
@@ -23,15 +24,6 @@ const TOKEN_SHAPE = /^[A-Za-z0-9_-]{20,64}$/;
 const PLATFORM_MAIL_FROM =
   process.env.PE_MAIL_FROM ??
   "Production Engine <no-reply@production-engine.com>";
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 export async function POST(request: Request) {
   const guard = await rateLimitGuard(RATE_LIMITS.estimatorEmailShare);
@@ -59,6 +51,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const recipientKey = `estimator_email:${createHash("sha256").update(email.toLowerCase().trim()).digest("hex")}`;
+  const recipientGuard = await rateLimitGuardForKey(recipientKey, RATE_LIMITS.estimatorEmailRecipient);
+  if (recipientGuard.blocked) return recipientGuard.response;
+
   await prisma.marketingLead.create({
     data: {
       email,
@@ -80,8 +76,8 @@ export async function POST(request: Request) {
     {
       from: PLATFORM_MAIL_FROM,
       to: email,
-      subject: `Your estimate: ${share.title.replace(/[\r\n]+/g, " ")}`,
-      html: `<p>Your estimate <strong>${escapeHtml(share.title)}</strong> is ready.</p>
+      subject: "Your Production Engine estimate",
+      html: `<p>Your estimate is ready.</p>
 <p>Grand total: ${formatEstimateDollars(dollarTotal)} across ${share.lineItemCount} line items.</p>
 <p><a href="${shareUrl}">${shareUrl}</a></p>
 <p>Run the whole job on the same system: <a href="https://production-engine.com/request-access?from=estimate">https://production-engine.com/request-access?from=estimate</a></p>`,

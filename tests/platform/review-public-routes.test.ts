@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { AsyncLocalStorage } from "node:async_hooks";
+
+(globalThis as { AsyncLocalStorage?: typeof AsyncLocalStorage }).AsyncLocalStorage ??= AsyncLocalStorage;
 
 import { startDatabase } from "./helpers/ephemeral-db";
 
@@ -19,7 +22,15 @@ test("public review routes: request-level security boundary", async (t) => {
       "../../lib/review-space-server"
     );
     const { reviewCookieName } = await import("../../lib/review-public");
-    const { GET: publicGet, POST: publicPost } = await import("../../app/api/review/public/[token]/route");
+    // The passphrase POST now runs the IP rate limit, which reads headers().
+    const { workAsyncStorage } = await import("next/dist/server/app-render/work-async-storage.external.js");
+    const { workUnitAsyncStorage } = await import("next/dist/server/app-render/work-unit-async-storage.external.js");
+    const inRequestScope = <T>(fn: () => Promise<T>) =>
+      workAsyncStorage.run({ route: "/api/review/public/[token]" } as never, () =>
+        workUnitAsyncStorage.run({ type: "request", phase: "action", headers: new Headers() } as never, fn),
+      );
+    const { GET: publicGet, POST: rawPublicPost } = await import("../../app/api/review/public/[token]/route");
+    const publicPost = (...args: Parameters<typeof rawPublicPost>) => inRequestScope(() => rawPublicPost(...args));
     const { POST: notesPost } = await import(
       "../../app/api/review/public/[token]/versions/[versionId]/notes/route"
     );

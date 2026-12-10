@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { headers } from "next/headers";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 import { assertLocalDevelopmentDatabase } from "@/lib/development-database";
 import { logError } from "@/lib/logger";
 
@@ -22,15 +23,9 @@ function getPool(): pg.Pool {
   return pool;
 }
 
-// Same trust rationale as lib/rate-limit.ts getClientIp: on Vercel,
-// x-real-ip / the first XFF value are normalized and trustworthy.
+// Trust rules for the forwarded headers live in lib/client-ip.ts.
 async function getClientIp(): Promise<string> {
-  const headerStore = await headers();
-  return (
-    headerStore.get("x-real-ip") ||
-    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  );
+  return clientIpFromHeaders(await headers());
 }
 
 export interface MarketingRateLimit {

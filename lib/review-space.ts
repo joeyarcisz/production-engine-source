@@ -1,5 +1,12 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import type { ReviewStatus } from "@prisma/client";
+
+const scryptAsync = promisify(scrypt) as (
+  password: string,
+  salt: Buffer,
+  keylen: number,
+) => Promise<Buffer>;
 
 /**
  * The review space: versions of a deliverable, timecoded notes on a version,
@@ -273,11 +280,13 @@ export function hashReviewPassphrase(passphrase: string): string {
   return `${salt.toString("hex")}:${scryptSync(passphrase, salt, 32).toString("hex")}`;
 }
 
-export function verifyReviewPassphrase(passphrase: string, stored: string): boolean {
+export async function verifyReviewPassphrase(passphrase: string, stored: string): Promise<boolean> {
   const [saltHex, hashHex] = stored.split(":");
   if (!saltHex || !hashHex) return false;
   const expected = Buffer.from(hashHex, "hex");
-  const actual = scryptSync(passphrase, Buffer.from(saltHex, "hex"), expected.length);
+  if (expected.length === 0) return false;
+  const actual = await scryptAsync(passphrase, Buffer.from(saltHex, "hex"), expected.length);
+  if (actual.length !== expected.length) return false;
   return timingSafeEqual(expected, actual);
 }
 

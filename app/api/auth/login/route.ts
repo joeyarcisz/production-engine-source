@@ -7,6 +7,7 @@
  * confirms whether an email exists.
  */
 import { NextResponse } from "next/server";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/session-auth";
 import { NO_WORKSPACE, firstWorkspaceId, signedInResponse } from "@/lib/session-login";
@@ -33,9 +34,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
 function clientIp(request: Request): string {
-  const fwd = request.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return request.headers.get("x-real-ip") ?? "unknown";
+  return clientIpFromHeaders(request.headers);
 }
 
 /** Bump a keyed bucket; true once it exceeds `limit` inside the window. */

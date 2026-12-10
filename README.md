@@ -157,6 +157,8 @@ The app listens on port 3000 and Postgres on 5433, both only on your machine.
 Set `PE_PORT` or `PE_DB_PORT` to use other ports. `docker compose down -v`
 deletes the data.
 
+Set `TRUST_PROXY_HEADERS=1` when the app runs behind a reverse proxy that sets `X-Real-IP` or `X-Forwarded-For`. Without it, rate limits count all visitors together.
+
 ### For development
 
 You need Node.js 22 or later and Docker. Any Postgres 16 or later on your

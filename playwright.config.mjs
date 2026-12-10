@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Specs that send their own X-Real-IP (paid-beta-journey, client-link) rely on
+// per-IP rate-limit buckets, as on Vercel. Off Vercel the app ignores those
+// headers unless TRUST_PROXY_HEADERS=1 (lib/client-ip.ts), so the server
+// Playwright starts inherits it from here.
+process.env.TRUST_PROXY_HEADERS ??= "1";
+
 const requestedPort = Number.parseInt(
   process.env.PLAYWRIGHT_PORT || "3100",
   10

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 import {
   isRateLimited,
   recordFailedLoginAndCheckLimit,
@@ -15,14 +16,7 @@ const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days
 export async function POST(request: Request) {
   try {
     const headerStore = await headers();
-    // x-real-ip first: on Vercel both x-real-ip and the first XFF value are
-    // the verified client IP (Vercel strips any client-supplied XFF). x-real-ip
-    // is a single value so it's harder to misuse than parsing XFF. Any
-    // non-Vercel deployment would need to re-evaluate this resolver.
-    const ip =
-      headerStore.get("x-real-ip") ||
-      headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const ip = clientIpFromHeaders(headerStore);
 
     if (await isRateLimited(ip)) {
       return NextResponse.json(
